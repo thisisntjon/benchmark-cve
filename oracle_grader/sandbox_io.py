@@ -61,12 +61,35 @@ class PatchedStdinWithBuffer:
         return False
 
 
+class _PatchedStdoutBuffer:
+    """UTF-8 bytes buffer delegating `sys.stdout.buffer.write(b'...')` into PatchedStdoutCapture."""
+
+    def __init__(self, sio: io.StringIO) -> None:
+        self._sio = sio
+
+    def write(self, data: bytes | bytearray | memoryview) -> int:
+        raw = bytes(data)
+        self._sio.write(raw.decode("utf-8", errors="replace"))
+        return len(raw)
+
+    def flush(self) -> None:
+        self._sio.flush()
+
+
+class _StringIOWithBuffer(io.StringIO):
+    """StringIO exposing a `.buffer` interface for competitive-programming fast stdout."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.buffer = _PatchedStdoutBuffer(self)
+
+
 class PatchedStdoutCapture:
-    """Context manager capturing sys.stdout cleanly across Windows and Linux."""
+    """Context manager capturing sys.stdout (text and `.buffer`) cleanly across Windows and Linux."""
 
     def __init__(self) -> None:
         self._prev = None
-        self._sio = io.StringIO()
+        self._sio = _StringIOWithBuffer()
 
     def __enter__(self) -> PatchedStdoutCapture:
         self._prev = sys.stdout

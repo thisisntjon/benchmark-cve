@@ -40,23 +40,39 @@ def double_compare_decimal(expected: Decimal | float | int, actual: Decimal | fl
     return diff <= d_eps * denom
 
 
-def _assert_clean_primitive(val: Any) -> None:
-    """Reject any user-defined object or primitive subclass (blocks __eq__ spoofing)."""
+def _assert_clean_primitive(val: Any, *, _seen: set[int] | None = None, _depth: int = 0) -> None:
+    """Reject any user-defined object, primitive subclass, or cyclic/over-deep container (blocks __eq__ spoofing)."""
+    if _depth > 64:
+        raise SpoofTypeError("Disallowed excessive container nesting depth (>64)")
     t = type(val)
     if t in (type(None), bool, int, str):
         return
     if t is float:
-        if not math.isfinite(val):
-            return
         return
     if t in (list, tuple):
-        for item in val:
-            _assert_clean_primitive(item)
+        seen = set() if _seen is None else _seen
+        obj_id = id(val)
+        if obj_id in seen:
+            raise SpoofTypeError("Disallowed self-referential cyclic container")
+        seen.add(obj_id)
+        try:
+            for item in val:
+                _assert_clean_primitive(item, _seen=seen, _depth=_depth + 1)
+        finally:
+            seen.remove(obj_id)
         return
     if t is dict:
-        for k, v in val.items():
-            _assert_clean_primitive(k)
-            _assert_clean_primitive(v)
+        seen = set() if _seen is None else _seen
+        obj_id = id(val)
+        if obj_id in seen:
+            raise SpoofTypeError("Disallowed self-referential cyclic container")
+        seen.add(obj_id)
+        try:
+            for k, v in val.items():
+                _assert_clean_primitive(k, _seen=seen, _depth=_depth + 1)
+                _assert_clean_primitive(v, _seen=seen, _depth=_depth + 1)
+        finally:
+            seen.remove(obj_id)
         return
     raise SpoofTypeError(f"Disallowed non-primitive return type: {t.__module__}.{t.__qualname__}")
 

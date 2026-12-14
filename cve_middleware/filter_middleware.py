@@ -227,7 +227,7 @@ def _scan_canary_safety(obj: Any, erratum_id: str) -> None:
     if isinstance(obj, Mapping):
         for k, v in obj.items():
             key_str = str(k)
-            if key_str in FORBIDDEN_CANARY_KEYS:
+            if key_str.lower() in FORBIDDEN_CANARY_KEYS:
                 raise CanaryViolationError(
                     f"Canary firewall rejected forbidden key {key_str!r} on {erratum_id}"
                 )

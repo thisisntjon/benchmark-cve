@@ -1,0 +1,182 @@
+"""Drop-in UK AISI Inspect AI adapter for ssr-benchmark-cve + oracle_grader.
+
+Zero external runtime dependencies: works natively with `inspect_ai.dataset.Sample`,
+`inspect_ai.solver.TaskState`, and `inspect_ai.scorer.Score` when `inspect_ai` is installed,
+and degrades cleanly to typed stdlib protocols/dataclasses for offline testing.
+"""
+from __future__ import annotations
+
+import copy
+import re
+from dataclasses import dataclass, field
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from cve_middleware import (
+    DEFAULT_MANIFEST,
+    inspect_ai_errata_filter,
+    inspect_ai_filter,
+    load_manifest,
+)
+from oracle_grader import GradeResult, grade_submission
+
+_FENCED_PY_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class InspectScore:
+    """Stdlib drop-in mirror of `inspect_ai.scorer.Score` when inspect_ai is not installed."""
+
+    value: str  # "C" (correct) | "I" (incorrect)
+    answer: str
+    explanation: str
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+def extract_python_code(completion: str) -> str:
+    """Extract the last fenced Python code block, or return the stripped completion if unfenced."""
+    matches = _FENCED_PY_RE.findall(completion or "")
+    if matches:
+        return matches[-1].strip()
+    return (completion or "").strip()
+
+
+def _build_score(value: str, answer: str, explanation: str, metadata: dict[str, Any]) -> Any:
+    try:
+        from inspect_ai.scorer import Score  # type: ignore[import-not-found]
+
+        return Score(value=value, answer=answer, explanation=explanation, metadata=metadata)
+    except ImportError:
+        return InspectScore(value=value, answer=answer, explanation=explanation, metadata=metadata)
+
+
+def filter_and_patch_inspect_samples(
+    samples: Sequence[Any],
+    *,
+    manifest: dict[str, Any] | None = None,
+    errata_rows: Sequence[Mapping[str, Any]] | None = None,
+    severities: Sequence[str] = ("Critical",),
+    include_major_date_leaks: bool = False,
+    patch_dates: bool = True,
+    date_key: str = "contest_date",
+    id_key: str = "id",
+) -> tuple[list[Any], dict[str, Any]]:
+    """Filter Inspect AI Sample objects (or dicts) and patch corrupted contest_date metadata.
+
+    Never mutates input samples in place.
+    """
+    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    if errata_rows is not None:
+        keep_fn = inspect_ai_errata_filter(errata_rows, id_key=id_key)
+    else:
+        keep_fn = inspect_ai_filter(
+            active_manifest,
+            severities=severities,
+            include_major_date_leaks=include_major_date_leaks,
+            id_key=id_key,
+        )
+
+    date_patch_map = {
+        str(p["qid"]): p["true_utc_date"]
+        for p in active_manifest.get("date_patches", [])
+        if abs(int(p["diff_days"])) > 1
+    }
+
+    kept: list[Any] = []
+    dropped_ids: list[str] = []
+    dates_patched = 0
+
+    for sample in samples:
+        sid = str(
+            sample[id_key]
+            if isinstance(sample, Mapping) and id_key in sample
+            else getattr(sample, id_key, getattr(sample, "id", ""))
+        )
+        if not keep_fn(sample):
+            dropped_ids.append(sid)
+            continue
+
+        cloned = copy.deepcopy(sample)
+        if patch_dates and sid in date_patch_map:
+            if isinstance(cloned, dict):
+                if date_key in cloned:
+                    cloned[date_key] = date_patch_map[sid]
+                    dates_patched += 1
+                elif isinstance(cloned.get("metadata"), dict) and date_key in cloned["metadata"]:
+                    cloned["metadata"][date_key] = date_patch_map[sid]
+                    dates_patched += 1
+            else:
+                meta = getattr(cloned, "metadata", None)
+                if isinstance(meta, dict) and date_key in meta:
+                    meta[date_key] = date_patch_map[sid]
+                    dates_patched += 1
+        kept.append(cloned)
+
+    report = {
+        "adapter": "inspect_ai",
+        "input_count": len(samples),
+        "kept_count": len(kept),
+        "dropped_count": len(dropped_ids),
+        "dropped_ids": sorted(dropped_ids),
+        "dates_patched_count": dates_patched,
+    }
+    return kept, report
+
+
+def make_inspect_oracle_scorer(
+    *,
+    manifest: dict[str, Any] | None = None,
+    timeout: float = 10.0,
+    default_float_tol: float | None = 1e-6,
+    default_case_insensitive: bool = False,
+) -> Callable[[Any, Any], Any]:
+    """Create a synchronous Inspect AI-compatible scorer backed by oracle_grader.grade_submission.
+
+    Expects `state.sample_id` (or `state.metadata['question_id']`), `state.output.completion`,
+    and `state.metadata` carrying `inputs: list[str]`, `outputs: list[str]`, optional `fn_name`,
+    optional `float_tol`, and optional `case_insensitive`.
+    """
+    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+
+    def score(state: Any, target: Any = None) -> Any:
+        meta = getattr(state, "metadata", None) or {}
+        qid = getattr(state, "sample_id", None) or meta.get("question_id") or meta.get("id")
+        output_obj = getattr(state, "output", None)
+        completion = getattr(output_obj, "completion", None) if output_obj is not None else str(state)
+        code = extract_python_code(str(completion or ""))
+
+        inputs: Sequence[str] = meta.get("inputs") or []
+        outputs: Sequence[str] = meta.get("outputs") or (
+            [str(getattr(target, "text", target))] if target is not None else []
+        )
+        fn_name = meta.get("fn_name")
+        float_tol = meta.get("float_tol", default_float_tol)
+        case_insensitive = bool(meta.get("case_insensitive", default_case_insensitive))
+
+        res: GradeResult = grade_submission(
+            code,
+            inputs,
+            outputs,
+            fn_name=fn_name,
+            timeout=timeout,
+            float_tol=float_tol,
+            case_insensitive=case_insensitive,
+            question_id=str(qid) if qid is not None else None,
+            manifest=active_manifest,
+        )
+        val = "C" if res.passed else "I"
+        explanation = res.error_message if res.error_message else f"PASS ({res.n_tests} tests)"
+        return _build_score(
+            value=val,
+            answer=code,
+            explanation=explanation,
+            metadata={
+                "status": res.status,
+                "n_tests": res.n_tests,
+                "failed_idx": res.failed_idx,
+                "elapsed_seconds": res.elapsed_seconds,
+                "quarantine_reason": res.quarantine_reason,
+                "question_id": str(qid) if qid is not None else None,
+            },
+        )
+
+    return score

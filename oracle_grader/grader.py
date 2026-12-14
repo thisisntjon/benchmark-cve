@@ -4,6 +4,7 @@ Zero external dependencies (Python 3.11 stdlib only). Works identically on Windo
 """
 from __future__ import annotations
 
+import copy
 import json
 import multiprocessing
 import queue
@@ -62,13 +63,15 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
             full_code = PRELUDE_IMPORTS + "\n\n" + code
             mod = ModuleType("oracle_sol")
             exec(full_code, mod.__dict__)
-            target = mod.Solution() if hasattr(mod, "Solution") else mod
-            method = getattr(target, fn_name)
+            has_solution_cls = hasattr(mod, "Solution")
             parsed_in = [[json.loads(ln) for ln in inp.splitlines()] for inp in inputs]
             parsed_out = [json.loads(out) for out in outputs]
 
             for idx, (args, exp) in enumerate(zip(parsed_in, parsed_out)):
-                pred = method(*args)
+                # Fresh Solution() instance and deep-copied args per test prevent cross-test state/arg leakage
+                target = mod.Solution() if has_solution_cls else mod
+                method = getattr(target, fn_name)
+                pred = method(*copy.deepcopy(args))
                 try:
                     ok = structural_equal(pred, exp, float_tol=float_tol)
                 except SpoofTypeError as exc:
@@ -104,8 +107,18 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
                     with patch.object(sys, "stdin", mock_stdin):
                         try:
                             exec(compiled, ns)
-                        except SystemExit:
-                            pass
+                        except SystemExit as exc:
+                            if exc.code not in (None, 0):
+                                out_q.put(
+                                    {
+                                        "passed": False,
+                                        "status": "RUNTIME_ERROR",
+                                        "n_tests": len(inputs),
+                                        "failed_idx": idx,
+                                        "error_message": f"Non-zero SystemExit({exc.code!r}) on test #{idx}",
+                                    }
+                                )
+                                return
                 pred_str = cap.getvalue()
                 ok, reason = compare_stdio_outputs(
                     pred_str,
