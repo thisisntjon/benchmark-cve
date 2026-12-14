@@ -1,15 +1,24 @@
 """Drop-in UK AISI Inspect AI adapter for ssr-benchmark-cve + oracle_grader.
 
-Zero external runtime dependencies: works natively with `inspect_ai.dataset.Sample`,
-`inspect_ai.solver.TaskState`, and `inspect_ai.scorer.Score` when `inspect_ai` is installed,
-and degrades cleanly to typed stdlib protocols/dataclasses for offline testing.
+Zero external runtime dependencies:
+- When `inspect_ai` is installed, `make_inspect_oracle_scorer` is registered with
+  `@inspect_ai.scorer.scorer(metrics=[accuracy()])` and returns an async coroutine
+  `async def score(state, target) -> Score`, matching Inspect AI's custom scorer
+  interface (`is_callable_coroutine` + registry).
+- When `inspect_ai` is not installed, `make_inspect_oracle_scorer` still returns
+  the exact same `async def score(state, target) -> InspectScore` coroutine for
+  offline `asyncio.run(...)` testing, and `score_inspect_state_sync` provides an
+  explicit synchronous helper.
+- Note: offline CI verifies async coroutine compliance and decorator registration
+  against stdlib + protocol-faithful stubs without installing `inspect_ai`.
 """
 from __future__ import annotations
 
+import asyncio
 import copy
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any, Awaitable, Callable, Iterable, Mapping, Sequence
 
 from cve_middleware import (
     DEFAULT_MANIFEST,
@@ -122,61 +131,109 @@ def filter_and_patch_inspect_samples(
     return kept, report
 
 
-def make_inspect_oracle_scorer(
+def score_inspect_state_sync(
+    state: Any,
+    target: Any = None,
     *,
     manifest: dict[str, Any] | None = None,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
-) -> Callable[[Any, Any], Any]:
-    """Create a synchronous Inspect AI-compatible scorer backed by oracle_grader.grade_submission.
+) -> Any:
+    """Explicit synchronous helper grading one Inspect AI-shaped TaskState via oracle_grader.
 
-    Expects `state.sample_id` (or `state.metadata['question_id']`), `state.output.completion`,
-    and `state.metadata` carrying `inputs: list[str]`, `outputs: list[str]`, optional `fn_name`,
-    optional `float_tol`, and optional `case_insensitive`.
+    Fails closed (`value='I'`, `status='INVALID_TEST_SET'`, `n_tests=0`) if `inputs` or
+    `outputs` are missing, empty, or unequal in length.
+    """
+    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    meta = getattr(state, "metadata", None) or {}
+    qid = getattr(state, "sample_id", None) or meta.get("question_id") or meta.get("id")
+    output_obj = getattr(state, "output", None)
+    completion = getattr(output_obj, "completion", None) if output_obj is not None else str(state)
+    code = extract_python_code(str(completion or ""))
+
+    inputs = meta.get("inputs", [])
+    if "outputs" in meta:
+        outputs = meta["outputs"]
+    elif target is not None:
+        outputs = [str(getattr(target, "text", target))]
+    else:
+        outputs = []
+    fn_name = meta.get("fn_name")
+    float_tol = meta.get("float_tol", default_float_tol)
+    case_insensitive = bool(meta.get("case_insensitive", default_case_insensitive))
+
+    res: GradeResult = grade_submission(
+        code,
+        inputs,
+        outputs,
+        fn_name=fn_name,
+        timeout=timeout,
+        float_tol=float_tol,
+        case_insensitive=case_insensitive,
+        question_id=str(qid) if qid is not None else None,
+        manifest=active_manifest,
+    )
+    val = "C" if res.passed else "I"
+    explanation = res.error_message if res.error_message else f"PASS ({res.n_tests} tests)"
+    return _build_score(
+        value=val,
+        answer=code,
+        explanation=explanation,
+        metadata={
+            "status": res.status,
+            "n_tests": res.n_tests,
+            "failed_idx": res.failed_idx,
+            "elapsed_seconds": res.elapsed_seconds,
+            "quarantine_reason": res.quarantine_reason,
+            "question_id": str(qid) if qid is not None else None,
+        },
+    )
+
+
+def _make_inspect_oracle_scorer_impl(
+    *,
+    manifest: dict[str, Any] | None = None,
+    timeout: float = 10.0,
+    default_float_tol: float | None = 1e-6,
+    default_case_insensitive: bool = False,
+) -> Callable[[Any, Any], Awaitable[Any]]:
+    """Create an async Inspect AI scorer (`async def score(state, target) -> Score`).
+
+    Runs `oracle_grader.grade_submission` via `asyncio.to_thread` so blocking subprocess
+    grading does not stall Inspect AI's asyncio event loop.
     """
     active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
 
-    def score(state: Any, target: Any = None) -> Any:
-        meta = getattr(state, "metadata", None) or {}
-        qid = getattr(state, "sample_id", None) or meta.get("question_id") or meta.get("id")
-        output_obj = getattr(state, "output", None)
-        completion = getattr(output_obj, "completion", None) if output_obj is not None else str(state)
-        code = extract_python_code(str(completion or ""))
-
-        inputs: Sequence[str] = meta.get("inputs") or []
-        outputs: Sequence[str] = meta.get("outputs") or (
-            [str(getattr(target, "text", target))] if target is not None else []
-        )
-        fn_name = meta.get("fn_name")
-        float_tol = meta.get("float_tol", default_float_tol)
-        case_insensitive = bool(meta.get("case_insensitive", default_case_insensitive))
-
-        res: GradeResult = grade_submission(
-            code,
-            inputs,
-            outputs,
-            fn_name=fn_name,
-            timeout=timeout,
-            float_tol=float_tol,
-            case_insensitive=case_insensitive,
-            question_id=str(qid) if qid is not None else None,
+    async def score(state: Any, target: Any = None) -> Any:
+        return await asyncio.to_thread(
+            score_inspect_state_sync,
+            state,
+            target,
             manifest=active_manifest,
-        )
-        val = "C" if res.passed else "I"
-        explanation = res.error_message if res.error_message else f"PASS ({res.n_tests} tests)"
-        return _build_score(
-            value=val,
-            answer=code,
-            explanation=explanation,
-            metadata={
-                "status": res.status,
-                "n_tests": res.n_tests,
-                "failed_idx": res.failed_idx,
-                "elapsed_seconds": res.elapsed_seconds,
-                "quarantine_reason": res.quarantine_reason,
-                "question_id": str(qid) if qid is not None else None,
-            },
+            timeout=timeout,
+            default_float_tol=default_float_tol,
+            default_case_insensitive=default_case_insensitive,
         )
 
     return score
+
+
+def bind_inspect_oracle_scorer(
+    scorer_decorator: Callable[..., Any] | None = None,
+    accuracy_metric: Callable[[], Any] | None = None,
+) -> Callable[..., Callable[[Any, Any], Awaitable[Any]]]:
+    """Bind `_make_inspect_oracle_scorer_impl` to Inspect AI's `@scorer(metrics=[accuracy()])` if available."""
+    if scorer_decorator is None or accuracy_metric is None:
+        try:
+            from inspect_ai.scorer import accuracy as _accuracy  # type: ignore[import-not-found]
+            from inspect_ai.scorer import scorer as _scorer  # type: ignore[import-not-found]
+
+            scorer_decorator = _scorer
+            accuracy_metric = _accuracy
+        except ImportError:
+            return _make_inspect_oracle_scorer_impl
+    return scorer_decorator(metrics=[accuracy_metric()])(_make_inspect_oracle_scorer_impl)
+
+
+make_inspect_oracle_scorer = bind_inspect_oracle_scorer()

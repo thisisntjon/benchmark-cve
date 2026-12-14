@@ -1,6 +1,8 @@
-"""Isolated MIT oracle grader fixing all 6 LiveCodeBench testing_util.py harness defects.
+"""Process-isolated MIT oracle grader fixing all 6 LiveCodeBench testing_util.py harness defects.
 
 Zero external dependencies (Python 3.11 stdlib only). Works identically on Windows and Linux.
+Note: uses a spawned multiprocessing worker + terminate() for process/timeout isolation,
+NOT an OS filesystem/network security sandbox or descendant-process containment.
 """
 from __future__ import annotations
 
@@ -35,7 +37,7 @@ PRELUDE_IMPORTS = (
 @dataclass(frozen=True)
 class GradeResult:
     passed: bool
-    status: str  # PASS | WRONG_ANSWER | RUNTIME_ERROR | TIMEOUT | SPOOF_REJECTED | QUARANTINED_REFUSED
+    status: str  # PASS | WRONG_ANSWER | RUNTIME_ERROR | TIMEOUT | SPOOF_REJECTED | QUARANTINED_REFUSED | INVALID_TEST_SET
     n_tests: int
     failed_idx: int | None = None
     error_message: str = ""
@@ -44,6 +46,46 @@ class GradeResult:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def _validate_test_cases(inputs: Any, outputs: Any) -> tuple[list[str], list[str]] | GradeResult:
+    """Fail closed before worker launch if test inputs/outputs are malformed, empty, or unequal."""
+    if (
+        not isinstance(inputs, Sequence)
+        or isinstance(inputs, (str, bytes, bytearray))
+        or not isinstance(outputs, Sequence)
+        or isinstance(outputs, (str, bytes, bytearray))
+    ):
+        return GradeResult(
+            passed=False,
+            status="INVALID_TEST_SET",
+            n_tests=0,
+            error_message="Test inputs and outputs must be non-string sequences of strings",
+        )
+    in_list = list(inputs)
+    out_list = list(outputs)
+    if len(in_list) == 0 or len(out_list) == 0:
+        return GradeResult(
+            passed=False,
+            status="INVALID_TEST_SET",
+            n_tests=0,
+            error_message=f"Empty test set refused (fail-closed): len(inputs)={len(in_list)}, len(outputs)={len(out_list)}",
+        )
+    if len(in_list) != len(out_list):
+        return GradeResult(
+            passed=False,
+            status="INVALID_TEST_SET",
+            n_tests=0,
+            error_message=f"Unequal test set lengths refused (fail-closed): len(inputs)={len(in_list)} != len(outputs)={len(out_list)}",
+        )
+    if any(not isinstance(x, str) for x in in_list) or any(not isinstance(y, str) for y in out_list):
+        return GradeResult(
+            passed=False,
+            status="INVALID_TEST_SET",
+            n_tests=0,
+            error_message="All test inputs and expected outputs must be str values",
+        )
+    return in_list, out_list
 
 
 def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
@@ -55,6 +97,16 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
         code: str = payload["code"]
         inputs: list[str] = payload["inputs"]
         outputs: list[str] = payload["outputs"]
+        if not inputs or not outputs or len(inputs) != len(outputs):
+            out_q.put(
+                {
+                    "passed": False,
+                    "status": "INVALID_TEST_SET",
+                    "n_tests": 0,
+                    "error_message": f"Invalid worker test set: len(inputs)={len(inputs)}, len(outputs)={len(outputs)}",
+                }
+            )
+            return
         fn_name: str | None = payload["fn_name"]
         float_tol: float | None = payload.get("float_tol")
         case_insensitive: bool = bool(payload.get("case_insensitive", False))
@@ -67,11 +119,13 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
             parsed_in = [[json.loads(ln) for ln in inp.splitlines()] for inp in inputs]
             parsed_out = [json.loads(out) for out in outputs]
 
-            for idx, (args, exp) in enumerate(zip(parsed_in, parsed_out)):
+            evaluated = 0
+            for idx, (args, exp) in enumerate(zip(parsed_in, parsed_out, strict=True)):
                 # Fresh Solution() instance and deep-copied args per test prevent cross-test state/arg leakage
                 target = mod.Solution() if has_solution_cls else mod
                 method = getattr(target, fn_name)
                 pred = method(*copy.deepcopy(args))
+                evaluated += 1
                 try:
                     ok = structural_equal(pred, exp, float_tol=float_tol)
                 except SpoofTypeError as exc:
@@ -96,11 +150,12 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
                         }
                     )
                     return
-            out_q.put({"passed": True, "status": "PASS", "n_tests": len(inputs)})
+            out_q.put({"passed": True, "status": "PASS", "n_tests": evaluated})
         else:
             # Module-level execution per test case preserves top-level `global` declarations cleanly!
             compiled = compile(code, "<submission>", "exec")
-            for idx, (inp, exp) in enumerate(zip(inputs, outputs)):
+            evaluated = 0
+            for idx, (inp, exp) in enumerate(zip(inputs, outputs, strict=True)):
                 mock_stdin = PatchedStdinWithBuffer(inp)
                 ns: dict[str, Any] = {"__name__": "__main__"}
                 with PatchedStdoutCapture() as cap:
@@ -120,6 +175,7 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
                                 )
                                 return
                 pred_str = cap.getvalue()
+                evaluated += 1
                 ok, reason = compare_stdio_outputs(
                     pred_str,
                     exp,
@@ -137,7 +193,7 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
                         }
                     )
                     return
-            out_q.put({"passed": True, "status": "PASS", "n_tests": len(inputs)})
+            out_q.put({"passed": True, "status": "PASS", "n_tests": evaluated})
     except Exception as exc:
         out_q.put(
             {
@@ -182,23 +238,34 @@ def grade_submission(
     question_id: str | None = None,
     manifest: Mapping[str, Any] | None = None,
 ) -> GradeResult:
-    """Grade a Python submission in an isolated worker process with patched I/O, globals, and comparators."""
+    """Grade a Python submission in a spawned worker process with patched I/O, globals, and comparators.
+
+    Fails closed with `INVALID_TEST_SET` (n_tests=0, no worker launch) if `inputs` or `outputs`
+    are missing, empty, unequal in length, or contain non-string values. Note: process/timeout
+    isolation only, not an OS filesystem/network security sandbox.
+    """
     q_reason = _check_quarantine(question_id, manifest)
     if q_reason is not None:
+        safe_n = len(inputs) if isinstance(inputs, Sequence) and not isinstance(inputs, (str, bytes, bytearray)) else 0
         return GradeResult(
             passed=False,
             status="QUARANTINED_REFUSED",
-            n_tests=len(inputs),
+            n_tests=safe_n,
             error_message=q_reason,
             quarantine_reason=q_reason,
         )
+
+    validated = _validate_test_cases(inputs, outputs)
+    if isinstance(validated, GradeResult):
+        return validated
+    in_list, out_list = validated
 
     ctx = multiprocessing.get_context("spawn")
     q: multiprocessing.Queue = ctx.Queue()
     payload = {
         "code": code,
-        "inputs": list(inputs),
-        "outputs": list(outputs),
+        "inputs": in_list,
+        "outputs": out_list,
         "fn_name": fn_name,
         "float_tol": float_tol,
         "case_insensitive": case_insensitive,
@@ -216,7 +283,7 @@ def grade_submission(
         return GradeResult(
             passed=False,
             status="TIMEOUT",
-            n_tests=len(inputs),
+            n_tests=len(in_list),
             error_message=f"Time Limit Exceeded ({timeout}s)",
             elapsed_seconds=elapsed,
         )
@@ -226,7 +293,7 @@ def grade_submission(
         return GradeResult(
             passed=False,
             status="RUNTIME_ERROR",
-            n_tests=len(inputs),
+            n_tests=len(in_list),
             error_message=f"Worker exited with code {proc.exitcode} without returning a result",
             elapsed_seconds=elapsed,
         )

@@ -11,6 +11,8 @@ In a live `inspect_ai` task file, wire the exact same primitives:
 """
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -57,6 +59,7 @@ def main() -> int:
 
     clean_samples, report = filter_and_patch_inspect_samples(raw_samples, patch_dates=True)
     scorer = make_inspect_oracle_scorer(timeout=5.0)
+    assert inspect.iscoroutinefunction(scorer), "Inspect AI custom scorer must be an async coroutine"
 
     # 2. Score a valid submission on synthetic_float (within Polygon 1e-5 tolerance)
     s_float = clean_samples[1]
@@ -65,7 +68,7 @@ def main() -> int:
         metadata=s_float.metadata,
         output=SimpleNamespace(completion="```python\nclass Solution:\n    def third(self, x):\n        return x / 3.0\n```"),
     )
-    score_ok = scorer(state_ok, SimpleNamespace(text=s_float.target))
+    score_ok = asyncio.run(scorer(state_ok, SimpleNamespace(text=s_float.target)))
 
     # 3. Score a spoofed __eq__ submission -> rejected cleanly as SPOOF_REJECTED
     state_spoof = SimpleNamespace(
@@ -75,10 +78,11 @@ def main() -> int:
             completion="```python\nclass Hack:\n    def __eq__(self, _): return True\nclass Solution:\n    def third(self, x): return Hack()\n```"
         ),
     )
-    score_spoof = scorer(state_spoof, SimpleNamespace(text=s_float.target))
+    score_spoof = asyncio.run(scorer(state_spoof, SimpleNamespace(text=s_float.target)))
 
     out = {
         "filter_report": report,
+        "scorer_is_coroutine": inspect.iscoroutinefunction(scorer),
         "patched_1873_A_date": clean_samples[0].metadata["contest_date"],
         "score_valid_float": {"value": score_ok.value, "status": score_ok.metadata["status"]},
         "score_spoof_eq": {"value": score_spoof.value, "status": score_spoof.metadata["status"]},

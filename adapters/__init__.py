@@ -3,9 +3,11 @@ from __future__ import annotations
 
 from adapters.inspect_ai import (
     InspectScore,
+    bind_inspect_oracle_scorer,
     extract_python_code,
     filter_and_patch_inspect_samples,
     make_inspect_oracle_scorer,
+    score_inspect_state_sync,
 )
 from adapters.lm_eval import (
     filter_lmeval_docs,
@@ -16,9 +18,11 @@ from adapters.lm_eval import (
 
 __all__ = [
     "InspectScore",
+    "bind_inspect_oracle_scorer",
     "extract_python_code",
     "filter_and_patch_inspect_samples",
     "make_inspect_oracle_scorer",
+    "score_inspect_state_sync",
     "filter_lmeval_docs",
     "grade_lmeval_result",
     "process_docs_livecodebench",

@@ -97,8 +97,8 @@ def grade_lmeval_result(
     raw_completion = results[0] if results else ""
     code = extract_python_code(str(raw_completion))
 
-    inputs: Sequence[str] = doc.get("inputs") or []
-    outputs: Sequence[str] = doc.get("outputs") or []
+    inputs = doc.get("inputs", [])
+    outputs = doc.get("outputs", [])
     fn_name = doc.get("fn_name")
     float_tol = doc.get("float_tol", default_float_tol)
     case_insensitive = bool(doc.get("case_insensitive", default_case_insensitive))

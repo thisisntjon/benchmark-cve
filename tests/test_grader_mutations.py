@@ -182,6 +182,49 @@ class TestGraderMutations(unittest.TestCase):
         self.assertEqual(res_rec.status, "RUNTIME_ERROR")
         self.assertIn("RecursionError", res_rec.error_message)
 
+    # --- Family 6: Fail-closed malformed / empty / unequal test sets (M16-M18; Astra E1) ---
+
+    def test_m16_empty_test_set_fails_closed_without_worker_launch(self) -> None:
+        from unittest.mock import patch
+
+        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+            r_stdio = grade_submission("print(42)\n", [], [], timeout=5.0)
+            r_call = grade_submission("def solve(x): return x\n", [], [], fn_name="solve", timeout=5.0)
+            mock_ctx.assert_not_called()
+
+        for res in (r_stdio, r_call):
+            self.assertFalse(res.passed)
+            self.assertEqual(res.status, "INVALID_TEST_SET")
+            self.assertEqual(res.n_tests, 0)
+
+    def test_m17_unequal_test_arrays_fail_closed_without_truncation(self) -> None:
+        from unittest.mock import patch
+
+        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+            r_more_in = grade_submission("print(input())\n", ["1\n", "2\n", "3\n"], ["1\n"], timeout=5.0)
+            r_more_out = grade_submission("print(input())\n", ["1\n"], ["1\n", "2\n"], timeout=5.0)
+            r_call_unequal = grade_submission("def f(x): return x\n", ["1", "2"], ["1"], fn_name="f", timeout=5.0)
+            mock_ctx.assert_not_called()
+
+        for res in (r_more_in, r_more_out, r_call_unequal):
+            self.assertFalse(res.passed)
+            self.assertEqual(res.status, "INVALID_TEST_SET")
+            self.assertEqual(res.n_tests, 0)
+
+    def test_m18_malformed_none_string_or_non_str_test_arrays_fail_closed(self) -> None:
+        from unittest.mock import patch
+
+        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+            r_none = grade_submission("print(1)\n", None, ["1\n"], timeout=5.0)  # type: ignore[arg-type]
+            r_str = grade_submission("print(1)\n", "1", "1", timeout=5.0)  # type: ignore[arg-type]
+            r_non_str_elem = grade_submission("print(1)\n", [1], ["1"], timeout=5.0)  # type: ignore[list-item]
+            mock_ctx.assert_not_called()
+
+        for res in (r_none, r_str, r_non_str_elem):
+            self.assertFalse(res.passed)
+            self.assertEqual(res.status, "INVALID_TEST_SET")
+            self.assertEqual(res.n_tests, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
