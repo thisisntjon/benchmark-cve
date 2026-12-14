@@ -1,0 +1,23 @@
+"""Standalone MIT oracle_grader fixing LiveCodeBench testing_util.py harness defects."""
+from __future__ import annotations
+
+from oracle_grader.comparators import (
+    SpoofTypeError,
+    compare_stdio_outputs,
+    double_compare_decimal,
+    structural_equal,
+)
+from oracle_grader.grader import GradeResult, grade_submission
+from oracle_grader.sandbox_io import PatchedBuffer, PatchedStdinWithBuffer, PatchedStdoutCapture
+
+__all__ = [
+    "SpoofTypeError",
+    "double_compare_decimal",
+    "structural_equal",
+    "compare_stdio_outputs",
+    "PatchedBuffer",
+    "PatchedStdinWithBuffer",
+    "PatchedStdoutCapture",
+    "GradeResult",
+    "grade_submission",
+]

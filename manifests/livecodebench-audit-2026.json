@@ -1498,6 +1498,54 @@
       }
     }
   ],
+  "post_freeze_errata": [
+    {
+      "erratum_id": "SSR-2026-LCB-POSTFREEZE-arc192_b",
+      "target_id": "arc192_b",
+      "platform": "atcoder",
+      "difficulty": "hard",
+      "version_slice": "v6",
+      "reconciled_date": "2026-12-12",
+      "tracked_outside_frozen_47_denominator": true,
+      "previous_status": "clean_qids_and_minor_case_only",
+      "corrected_status": "wrong_gold_private_test_17",
+      "summary": "Locally verified 2026-12-12 via zero-approximation exact minimax (7,714 states) on pinned code_generation_lite@0fe84c39 test6.jsonl: private_test_cases[17] (N=10, 5 odd) has true winner Fennec while LiveCodeBench expects Snuke (all 42/43 other public+private tests match); confirms HF #15 and GH #172. Tracked outside frozen 47-item Phase 1 denominator.",
+      "exact_minimax_states": 7714,
+      "other_tests_matching_theorem": "42/43",
+      "upstream_refs": [
+        "https://huggingface.co/datasets/livecodebench/code_generation_lite/discussions/15",
+        "https://github.com/LiveCodeBench/LiveCodeBench/issues/172"
+      ],
+      "verifier_cmd": "python -m unittest discover -s tests -v"
+    }
+  ],
+  "novelty_reconciliation": {
+    "schema_version": "ssr-novelty-reconciliation-v1",
+    "reconciled_date": "2026-12-11",
+    "critical_total": 47,
+    "prior_known_errata_md": 16,
+    "errata_md_false_positive_excluded": "abc327_b",
+    "novel_against_errata_md": 31,
+    "upstream_named_concurrent_qids": [
+      "abc315_f",
+      "abc392_d",
+      "abc397_d",
+      "arc190_a",
+      "arc191_c",
+      "arc195_c"
+    ],
+    "upstream_named_concurrent_count": 6,
+    "max_strictly_novel_critical_items": 25,
+    "systemic_float_root_cause_prior_issues": [
+      "https://github.com/LiveCodeBench/LiveCodeBench/issues/133",
+      "https://github.com/LiveCodeBench/LiveCodeBench/issues/165"
+    ],
+    "remaining_globally_novel_systemic_findings": [
+      "444/1,055 Self-Repair stdin prompt/starter-code bug",
+      "9/9 Codeforces -1 month contamination date shift",
+      "4/442 test_generation order bugs"
+    ]
+  },
   "stratified_120": {
     "n": 120,
     "by_category": {
@@ -1697,7 +1745,7 @@
     "total_0pct_items": 53,
     "defective_count": 28,
     "defective_pct": 52.83,
-    "clean_genuinely_hard_count": 25,
+    "clean_genuinely_hard_count": 24,
     "breakdown": {
       "Multiple Valid Answers": 16,
       "Float Tolerance Missing": 6,
@@ -1756,12 +1804,17 @@
       "arc186_e",
       "arc188_c",
       "arc190_c",
-      "arc192_b",
       "arc193_b",
       "arc194_c",
       "arc195_d",
       "arc196_a",
       "arc196_c"
+    ],
+    "phase1_frozen_clean_genuinely_hard_count": 25,
+    "clean_genuinely_hard_pct": 45.28,
+    "post_freeze_reclassified_count": 1,
+    "post_freeze_reclassified_qids": [
+      "arc192_b"
     ]
   },
   "other_three_tasks": {

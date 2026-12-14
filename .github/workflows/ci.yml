@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test-middleware:
+  test-zero-dep:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -21,8 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run zero-dependency cve_middleware tests
-        run: python -m unittest tests/test_cve_middleware.py -v
+      - name: Run zero-dependency cve_middleware and oracle_grader tests
+        run: python -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py -v
 
   test-full-stats:
     runs-on: ubuntu-latest
@@ -33,5 +33,48 @@ jobs:
           python-version: "3.12"
       - name: Install package with optional stats extra
         run: python -m pip install -e ".[stats]"
-      - name: Run full test suite (middleware + paired/clustered stats + 2PL IRT)
+      - name: Run full test suite (middleware + oracle_grader + paired/clustered stats + 2PL IRT)
         run: python -m unittest discover -s tests -v
+
+  test-wheel-install:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Verify installed wheel in clean venv outside source tree
+        shell: python
+        run: |
+          import os, pathlib, shutil, subprocess, sys, tempfile, venv
+          repo = pathlib.Path.cwd()
+          wheels = sorted((repo / "dist").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected 1 wheel, found {wheels}"
+          with tempfile.TemporaryDirectory() as td:
+              td_path = pathlib.Path(td)
+              vdir = td_path / "clean-venv"
+              venv.create(vdir, with_pip=True)
+              vpy = vdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+              env = {k: v for k, v in os.environ.items() if k.upper() != "PYTHONPATH"}
+              subprocess.run([str(vpy), "-m", "pip", "install", "--no-deps", str(wheels[0])], check=True, env=env, cwd=td)
+              shutil.copy(repo / "tests" / "test_cve_middleware.py", td_path / "test_cve_middleware.py")
+              shutil.copy(repo / "tests" / "test_oracle_grader.py", td_path / "test_oracle_grader.py")
+              subprocess.run(
+                  [str(vpy), "-c", "import cve_middleware, oracle_grader, pathlib; assert pathlib.Path(cve_middleware.__file__).resolve().is_relative_to(pathlib.Path(r'" + str(vdir) + "').resolve()); m = cve_middleware.load_manifest(); assert len(m['errata_rows_v1']) == 47; r = oracle_grader.grade_submission('print(42)\\n', ['\\n'], ['42\\n']); assert r.passed; print('ISOLATED WHEEL OK:', cve_middleware.__file__)"],
+                  check=True,
+                  env=env,
+                  cwd=td,
+              )
+              subprocess.run(
+                  [str(vpy), "-m", "unittest", "test_cve_middleware.py", "test_oracle_grader.py", "-v"],
+                  check=True,
+                  env=env,
+                  cwd=td,
+              )

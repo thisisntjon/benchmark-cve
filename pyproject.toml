@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssr-benchmark-cve"
-version = "0.1.0"
-description = "Zero-dependency Benchmark-CVE quarantine/date-patch middleware plus paired/clustered evaluation statistics and 2PL IRT broken-item radar."
+version = "0.2.0"
+description = "Zero-dependency Benchmark-CVE & errata-row.v1 filter middleware, standalone MIT oracle_grader repair module, plus paired/clustered evaluation statistics and 2PL IRT broken-item radar."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -16,4 +16,7 @@ dependencies = []
 stats = ["numpy>=1.26", "scipy>=1.11"]
 
 [tool.setuptools.packages.find]
-include = ["cve_middleware*", "eval_stats*"]
+include = ["cve_middleware*", "eval_stats*", "oracle_grader*"]
+
+[tool.setuptools.package-data]
+cve_middleware = ["data/*.json"]

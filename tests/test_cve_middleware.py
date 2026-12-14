@@ -1,13 +1,29 @@
 """Offline unit tests for cve_middleware using only the bundled public JSON manifest."""
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from cve_middleware import apply_date_patches, filter_samples, inspect_ai_filter, load_manifest, quarantine_ids
+from cve_middleware import (
+    CanaryViolationError,
+    DEFAULT_MANIFEST,
+    FORBIDDEN_CANARY_KEYS,
+    apply_date_patches,
+    errata_quarantine_ids,
+    filter_by_errata_rows,
+    filter_samples,
+    inspect_ai_errata_filter,
+    inspect_ai_filter,
+    load_errata_jsonl,
+    load_manifest,
+    quarantine_ids,
+    validate_errata_v1_row,
+)
 
-MANIFEST_PATH = Path(__file__).resolve().parent.parent / "manifests" / "livecodebench-audit-2026.json"
+MANIFEST_PATH = DEFAULT_MANIFEST
 
 
 class TestPublicCVEMiddleware(unittest.TestCase):
@@ -55,6 +71,60 @@ class TestPublicCVEMiddleware(unittest.TestCase):
         keep = inspect_ai_filter(self.manifest, severities=("Critical",))
         self.assertFalse(keep(SimpleNamespace(id="3344")))
         self.assertTrue(keep(SimpleNamespace(id="abc327_b")))
+
+    def test_post_freeze_arc192_b_erratum_and_hygiene(self) -> None:
+        raw = MANIFEST_PATH.read_text(encoding="utf-8")
+        self.assertNotIn(chr(0x2014), raw)
+        errata = self.manifest.get("post_freeze_errata", [])
+        self.assertEqual(len(errata), 1)
+        self.assertEqual(errata[0]["target_id"], "arc192_b")
+        self.assertEqual(errata[0]["corrected_status"], "wrong_gold_private_test_17")
+        z53 = self.manifest["zero_pct_frontier_cohort_53"]
+        self.assertEqual(z53["clean_genuinely_hard_count"], 24)
+        self.assertNotIn("arc192_b", z53["clean_qids"])
+        self.assertEqual(z53["post_freeze_reclassified_qids"], ["arc192_b"])
+        nov = self.manifest["novelty_reconciliation"]
+        self.assertEqual(nov["max_strictly_novel_critical_items"], 25)
+        r3230 = next(r for r in self.manifest["errata_rows_v1"] if r["target_id"] == "3230")
+        self.assertEqual(r3230["metadata"]["platform"], "leetcode")
+        self.assertEqual(r3230["metadata"]["difficulty"], "medium")
+        self.assertEqual(r3230["metadata"]["version_slice"], "v1")
+
+    def test_generic_errata_v1_loader_and_canary_firewall(self) -> None:
+        rows = self.manifest["errata_rows_v1"]
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "rows.jsonl"
+            p.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            loaded = load_errata_jsonl(p)
+            self.assertEqual(len(loaded), 47)
+            self.assertEqual(len(errata_quarantine_ids(loaded)), 47)
+            kept, rep = filter_by_errata_rows([{"question_id": "3344"}, {"question_id": "clean"}], loaded)
+            self.assertEqual([s["question_id"] for s in kept], ["clean"])
+            self.assertEqual(rep["dropped_ids"], ["3344"])
+            keep_fn = inspect_ai_errata_filter(loaded)
+            self.assertFalse(keep_fn(SimpleNamespace(id="3344")))
+            self.assertTrue(keep_fn(SimpleNamespace(id="clean")))
+
+        bc_row = {
+            "erratum_id": "SSR-2026-BC-0001",
+            "audit_id": "browsecomp-audit-2026",
+            "domain": "ai_benchmark",
+            "target_id": "sha256:test123",
+            "target_uri": "https://github.com/openai/simple-evals",
+            "locator": "row:1",
+            "severity": "T1_CRITICAL",
+            "category": "ambiguous_target",
+            "action": "exclude",
+            "summary": "Row 1: T1_CRITICAL ambiguous_target.",
+            "evidence": {"observed": "confidence=HIGH"},
+            "canary_policy": "hash_keyed_no_verbatim",
+            "license": "CC-BY-4.0",
+            "verified_date": "2026-12-12",
+        }
+        validate_errata_v1_row(bc_row, strict_canary=True)
+        for bad_k in sorted(FORBIDDEN_CANARY_KEYS):
+            with self.assertRaises(CanaryViolationError):
+                validate_errata_v1_row({**bc_row, "metadata": {bad_k: "leak"}}, strict_canary=True)
 
 
 if __name__ == "__main__":
