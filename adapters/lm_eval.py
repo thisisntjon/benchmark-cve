@@ -87,18 +87,28 @@ def grade_lmeval_result(
     results: Sequence[str],
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
 ) -> dict[str, Any]:
-    """Grade one lm-eval generation response via oracle_grader with quarantine refusal."""
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    """Grade one lm-eval generation response via oracle_grader with optional quarantine refusal."""
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
     qid = doc.get("question_id") or doc.get("id")
     raw_completion = results[0] if results else ""
     code = extract_python_code(str(raw_completion))
 
-    inputs = doc.get("inputs", [])
-    outputs = doc.get("outputs", [])
+    io_file = doc.get("io_file")
+    if io_file is not None:
+        inputs = doc.get("inputs")
+        outputs = doc.get("outputs")
+    else:
+        inputs = doc.get("inputs", [])
+        outputs = doc.get("outputs", [])
     fn_name = doc.get("fn_name")
     float_tol = doc.get("float_tol", default_float_tol)
     case_insensitive = bool(doc.get("case_insensitive", default_case_insensitive))
@@ -107,6 +117,7 @@ def grade_lmeval_result(
         code,
         inputs,
         outputs,
+        io_file=io_file,
         fn_name=fn_name,
         timeout=timeout,
         float_tol=float_tol,
@@ -118,6 +129,7 @@ def grade_lmeval_result(
         "pass@1": 1.0 if res.passed else 0.0,
         "status": res.status,
         "quarantined": res.status == "QUARANTINED_REFUSED",
+        "quarantine_enforced": bool(enforce_quarantine),
         "n_tests": res.n_tests,
         "failed_idx": res.failed_idx,
         "elapsed_seconds": res.elapsed_seconds,

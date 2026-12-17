@@ -7,7 +7,7 @@ from oracle_grader.comparators import (
     double_compare_decimal,
     structural_equal,
 )
-from oracle_grader.grader import GradeResult, grade_submission
+from oracle_grader.grader import QUARANTINED_CRITICAL_SUBCATEGORIES, GradeResult, grade_submission
 from oracle_grader.sandbox_io import PatchedBuffer, PatchedStdinWithBuffer, PatchedStdoutCapture
 
 __all__ = [
@@ -18,6 +18,7 @@ __all__ = [
     "PatchedBuffer",
     "PatchedStdinWithBuffer",
     "PatchedStdoutCapture",
+    "QUARANTINED_CRITICAL_SUBCATEGORIES",
     "GradeResult",
     "grade_submission",
 ]

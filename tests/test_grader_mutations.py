@@ -9,9 +9,13 @@ Proves oracle_grader deterministically catches all 5 required trap families whil
 """
 from __future__ import annotations
 
+import json
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
+from cve_middleware import DEFAULT_MANIFEST, load_manifest
 from oracle_grader import grade_submission
 
 
@@ -224,6 +228,66 @@ class TestGraderMutations(unittest.TestCase):
             self.assertFalse(res.passed)
             self.assertEqual(res.status, "INVALID_TEST_SET")
             self.assertEqual(res.n_tests, 0)
+
+    # --- Family 7: io_file fail-closed & pruned_weak_suite quarantine traps (M19-M21) ---
+
+    def test_m19_io_file_conflict_missing_or_empty_fails_closed_without_worker_launch(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            valid = Path(tmp) / "ok.json"
+            valid.write_text(json.dumps({"inputs": ["1\n"], "outputs": ["1\n"]}), encoding="utf-8")
+            empty_file = Path(tmp) / "empty.json"
+            empty_file.write_text("", encoding="utf-8")
+            missing = Path(tmp) / "does_not_exist.json"
+
+            with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+                r_conflict = grade_submission("print(1)\n", ["1\n"], ["1\n"], io_file=valid, timeout=5.0)
+                r_missing = grade_submission("print(1)\n", io_file=missing, timeout=5.0)
+                r_dir = grade_submission("print(1)\n", io_file=tmp, timeout=5.0)
+                r_empty = grade_submission("print(1)\n", io_file=empty_file, timeout=5.0)
+                r_blank = grade_submission("print(1)\n", io_file="   ", timeout=5.0)
+                mock_ctx.assert_not_called()
+
+            for res in (r_conflict, r_missing, r_dir, r_empty, r_blank):
+                self.assertFalse(res.passed)
+                self.assertEqual(res.status, "INVALID_TEST_SET")
+                self.assertEqual(res.n_tests, 0)
+
+    def test_m20_io_file_malformed_json_empty_or_unequal_arrays_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cases = {
+                "bad_json.json": "{not valid json",
+                "list_root.json": json.dumps(["1", "1"]),
+                "empty_arrays.json": json.dumps({"inputs": [], "outputs": []}),
+                "unequal.json": json.dumps({"inputs": ["1\n", "2\n"], "outputs": ["1\n"]}),
+                "non_str.json": json.dumps({"inputs": [123], "outputs": ["123"]}),
+            }
+            for name, content in cases.items():
+                p = Path(tmp) / name
+                p.write_text(content, encoding="utf-8")
+                res = grade_submission("print(1)\n", io_file=p, timeout=5.0)
+                self.assertFalse(res.passed, f"{name} must fail closed")
+                self.assertEqual(res.status, "INVALID_TEST_SET", f"{name} got {res.status}")
+                self.assertEqual(res.n_tests, 0)
+
+    def test_m21_pruned_weak_suite_quarantine_blocks_1883_b_and_arc188_b_without_worker_launch(self) -> None:
+        from unittest.mock import patch
+
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+            r_1883 = grade_submission(
+                "print('YES')\n", ["1\n"], ["YES\n"], question_id="1883_B", manifest=manifest, timeout=5.0
+            )
+            r_arc = grade_submission(
+                "print('Yes')\n", ["1\n"], ["Yes\n"], question_id="arc188_b", manifest=manifest, timeout=5.0
+            )
+            mock_ctx.assert_not_called()
+
+        for res in (r_1883, r_arc):
+            self.assertFalse(res.passed)
+            self.assertEqual(res.status, "QUARANTINED_REFUSED")
+            self.assertIn("pruned_weak_suite", res.quarantine_reason or "")
 
 
 if __name__ == "__main__":

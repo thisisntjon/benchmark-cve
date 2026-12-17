@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,7 +24,7 @@ from adapters.lm_eval import (
     process_docs_livecodebench,
     process_results_livecodebench,
 )
-from cve_middleware import CanaryViolationError, validate_errata_v1_row
+from cve_middleware import CanaryViolationError, DEFAULT_MANIFEST, load_manifest, validate_errata_v1_row
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -204,6 +206,77 @@ class TestAdapters(unittest.TestCase):
         }
         with self.assertRaises(CanaryViolationError):
             validate_errata_v1_row(bc_row, strict_canary=True)
+
+    def test_enforce_quarantine_opt_out_and_io_file_across_inspect_and_lmeval(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        st_pruned = SimpleNamespace(
+            sample_id="1883_B",
+            metadata={"inputs": ["1\n"], "outputs": ["YES\n"], "case_insensitive": True},
+            output=SimpleNamespace(completion="```python\nprint('yes')\n```"),
+        )
+
+        # Default enforce_quarantine=True refuses pruned_weak_suite (1883_B)
+        sc_default = asyncio.run(make_inspect_oracle_scorer(timeout=5.0)(st_pruned, None))
+        self.assertEqual(sc_default.value, "I")
+        self.assertEqual(sc_default.metadata["status"], "QUARANTINED_REFUSED")
+        self.assertTrue(sc_default.metadata["quarantine_enforced"])
+
+        # Explicit enforce_quarantine=False grades cleanly without needing a synthetic empty manifest
+        sc_optout = asyncio.run(
+            make_inspect_oracle_scorer(manifest=manifest, enforce_quarantine=False, timeout=5.0)(st_pruned, None)
+        )
+        self.assertEqual(sc_optout.value, "C")
+        self.assertEqual(sc_optout.metadata["status"], "PASS")
+        self.assertFalse(sc_optout.metadata["quarantine_enforced"])
+
+        sc_sync_optout = score_inspect_state_sync(st_pruned, None, enforce_quarantine=False, timeout=5.0)
+        self.assertEqual(sc_sync_optout.value, "C")
+        self.assertFalse(sc_sync_optout.metadata["quarantine_enforced"])
+
+        # Same parity in lm-evaluation-harness adapter
+        lm_doc = {"question_id": "1883_B", "inputs": ["1\n"], "outputs": ["YES\n"], "case_insensitive": True}
+        lm_default = grade_lmeval_result(lm_doc, ["print('yes')"], timeout=5.0)
+        self.assertEqual(lm_default["pass@1"], 0.0)
+        self.assertTrue(lm_default["quarantined"])
+        self.assertTrue(lm_default["quarantine_enforced"])
+
+        lm_optout = grade_lmeval_result(lm_doc, ["print('yes')"], manifest=manifest, enforce_quarantine=False, timeout=5.0)
+        self.assertEqual(lm_optout["pass@1"], 1.0)
+        self.assertEqual(lm_optout["status"], "PASS")
+        self.assertFalse(lm_optout["quarantined"])
+        self.assertFalse(lm_optout["quarantine_enforced"])
+
+        # io_file forwarding through both adapters + fail-closed conflict
+        with tempfile.TemporaryDirectory() as tmp:
+            io_path = Path(tmp) / "suite.json"
+            io_path.write_text(json.dumps({"inputs": ["7\n"], "outputs": ["14\n"]}), encoding="utf-8")
+
+            st_io = SimpleNamespace(
+                sample_id="clean_io_1",
+                metadata={"io_file": str(io_path)},
+                output=SimpleNamespace(completion="print(int(input()) * 2)\n"),
+            )
+            sc_io = asyncio.run(make_inspect_oracle_scorer(timeout=5.0)(st_io, SimpleNamespace(text="ignored")))
+            self.assertEqual(sc_io.value, "C")
+            self.assertEqual(sc_io.metadata["status"], "PASS")
+            self.assertEqual(sc_io.metadata["n_tests"], 1)
+
+            lm_io = grade_lmeval_result(
+                {"question_id": "clean_io_1", "io_file": str(io_path)},
+                ["print(int(input()) * 2)\n"],
+                timeout=5.0,
+            )
+            self.assertEqual(lm_io["pass@1"], 1.0)
+            self.assertEqual(lm_io["n_tests"], 1)
+
+            # Conflict (both io_file and inline inputs) fails closed
+            lm_conflict = grade_lmeval_result(
+                {"question_id": "clean_io_1", "io_file": str(io_path), "inputs": ["7\n"], "outputs": ["14\n"]},
+                ["print(int(input()) * 2)\n"],
+                timeout=5.0,
+            )
+            self.assertEqual(lm_conflict["pass@1"], 0.0)
+            self.assertEqual(lm_conflict["status"], "INVALID_TEST_SET")
 
     def test_runnable_adapter_examples_exit_zero(self) -> None:
         for script in (

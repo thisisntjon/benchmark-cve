@@ -136,29 +136,42 @@ def score_inspect_state_sync(
     target: Any = None,
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
 ) -> Any:
     """Explicit synchronous helper grading one Inspect AI-shaped TaskState via oracle_grader.
 
-    Fails closed (`value='I'`, `status='INVALID_TEST_SET'`, `n_tests=0`) if `inputs` or
-    `outputs` are missing, empty, or unequal in length.
+    When `enforce_quarantine=True` (default), `manifest=None` loads `DEFAULT_MANIFEST` so
+    unfixable Critical items fail closed with `QUARANTINED_REFUSED`. Set `enforce_quarantine=False`
+    for explicit grader-only ablations without passing a synthetic empty manifest.
+    Fails closed (`value='I'`, `status='INVALID_TEST_SET'`, `n_tests=0`) if test cases are
+    missing, conflicting, empty, or unequal in length.
     """
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
     meta = getattr(state, "metadata", None) or {}
     qid = getattr(state, "sample_id", None) or meta.get("question_id") or meta.get("id")
     output_obj = getattr(state, "output", None)
     completion = getattr(output_obj, "completion", None) if output_obj is not None else str(state)
     code = extract_python_code(str(completion or ""))
 
-    inputs = meta.get("inputs", [])
-    if "outputs" in meta:
-        outputs = meta["outputs"]
-    elif target is not None:
-        outputs = [str(getattr(target, "text", target))]
+    io_file = meta.get("io_file")
+    if io_file is not None:
+        inputs = meta.get("inputs")
+        outputs = meta.get("outputs")
     else:
-        outputs = []
+        inputs = meta.get("inputs", [])
+        if "outputs" in meta:
+            outputs = meta["outputs"]
+        elif target is not None:
+            outputs = [str(getattr(target, "text", target))]
+        else:
+            outputs = []
     fn_name = meta.get("fn_name")
     float_tol = meta.get("float_tol", default_float_tol)
     case_insensitive = bool(meta.get("case_insensitive", default_case_insensitive))
@@ -167,6 +180,7 @@ def score_inspect_state_sync(
         code,
         inputs,
         outputs,
+        io_file=io_file,
         fn_name=fn_name,
         timeout=timeout,
         float_tol=float_tol,
@@ -186,6 +200,7 @@ def score_inspect_state_sync(
             "failed_idx": res.failed_idx,
             "elapsed_seconds": res.elapsed_seconds,
             "quarantine_reason": res.quarantine_reason,
+            "quarantine_enforced": bool(enforce_quarantine),
             "question_id": str(qid) if qid is not None else None,
         },
     )
@@ -194,6 +209,7 @@ def score_inspect_state_sync(
 def _make_inspect_oracle_scorer_impl(
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
@@ -203,7 +219,11 @@ def _make_inspect_oracle_scorer_impl(
     Runs `oracle_grader.grade_submission` via `asyncio.to_thread` so blocking subprocess
     grading does not stall Inspect AI's asyncio event loop.
     """
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
 
     async def score(state: Any, target: Any = None) -> Any:
         return await asyncio.to_thread(
@@ -211,6 +231,7 @@ def _make_inspect_oracle_scorer_impl(
             state,
             target,
             manifest=active_manifest,
+            enforce_quarantine=enforce_quarantine,
             timeout=timeout,
             default_float_tol=default_float_tol,
             default_case_insensitive=default_case_insensitive,
