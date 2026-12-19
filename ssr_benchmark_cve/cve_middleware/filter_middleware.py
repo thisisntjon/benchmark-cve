@@ -109,34 +109,53 @@ def quarantine_ids(
     return quarantined
 
 
-def _extract_id(sample: Any, id_key: str) -> str:
-    if isinstance(sample, Mapping):
-        for key in (id_key, "question_id", "qid", "id"):
-            val = sample.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
-        meta = sample.get("metadata")
-        if isinstance(meta, Mapping):
-            for key in ("question_id", "qid", "id"):
-                val = meta.get(key)
-                if val is not None and str(val).strip() != "":
-                    return str(val).strip()
-        raise KeyError(f"Sample mapping missing '{id_key}'/'question_id'/'qid'/'id'")
-    meta = getattr(sample, "metadata", None)
-    if id_key == "id" and isinstance(meta, Mapping):
-        for key in ("question_id", "qid"):
-            val = meta.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
-    for attr in (id_key, "id", "question_id", "qid"):
-        val = getattr(sample, attr, None)
+def _first_nonempty(getter: Callable[[str], Any], keys: Sequence[str]) -> str | None:
+    for key in keys:
+        val = getter(key)
         if val is not None and str(val).strip() != "":
             return str(val).strip()
-    if isinstance(meta, Mapping):
-        for key in ("question_id", "qid", "id"):
-            val = meta.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
+    return None
+
+
+def _extract_id(sample: Any, id_key: str) -> str:
+    is_mapping = isinstance(sample, Mapping)
+    get_top: Callable[[str], Any] = sample.get if is_mapping else (lambda k: getattr(sample, k, None))
+    meta = sample.get("metadata") if is_mapping else getattr(sample, "metadata", None)
+    meta_map = meta if isinstance(meta, Mapping) else None
+
+    if id_key == "id":
+        # Inspect AI 0.3.295+ auto-assigns 1-based integer ids when Sample.id is omitted;
+        # prefer explicit question_id/qid (in metadata or top-level) over generic id for
+        # both Mapping/dict samples and object samples identically.
+        if meta_map is not None:
+            found = _first_nonempty(meta_map.get, ("question_id", "qid"))
+            if found is not None:
+                return found
+        found = _first_nonempty(get_top, ("question_id", "qid", "id"))
+        if found is not None:
+            return found
+        if meta_map is not None:
+            found = _first_nonempty(meta_map.get, ("id",))
+            if found is not None:
+                return found
+    else:
+        found = _first_nonempty(get_top, (id_key, "question_id", "qid"))
+        if found is not None:
+            return found
+        if meta_map is not None:
+            found = _first_nonempty(meta_map.get, (id_key, "question_id", "qid"))
+            if found is not None:
+                return found
+        found = _first_nonempty(get_top, ("id",))
+        if found is not None:
+            return found
+        if meta_map is not None:
+            found = _first_nonempty(meta_map.get, ("id",))
+            if found is not None:
+                return found
+
+    if is_mapping:
+        raise KeyError(f"Sample mapping missing '{id_key}'/'question_id'/'qid'/'id'")
     raise AttributeError(f"Sample object has no '{id_key}'/'id'/'question_id'/'qid' attribute")
 
 
