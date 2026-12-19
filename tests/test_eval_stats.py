@@ -102,6 +102,72 @@ class TestEvalStats(unittest.TestCase):
             with self.assertRaises(ValueError):
                 paired_comparison(scores_a, scores_b, alpha=bad_alpha)
 
+    def test_irt_sparse_nan_masking_and_validation(self) -> None:
+        rng = np.random.default_rng(77)
+        theta = np.linspace(-2.0, 2.0, 24)
+        alpha = np.full(30, 1.8)
+        alpha[29] = -2.0
+        beta = rng.uniform(-1.0, 1.0, size=30)
+        beta[29] = 0.0
+        probs = 1.0 / (1.0 + np.exp(-(np.outer(theta, alpha) - alpha[None, :] * beta[None, :])))
+        Y = rng.binomial(10, probs) / 10.0
+        # Inject 10% missing entries (np.nan) cleanly
+        miss_mask = rng.random(Y.shape) < 0.10
+        Y[miss_mask] = np.nan
+        # Guarantee no all-NaN row/col
+        Y[:, 0] = np.where(np.isnan(Y[:, 0]), 0.5, Y[:, 0])
+        Y[0, :] = np.where(np.isnan(Y[0, :]), 0.5, Y[0, :])
+
+        irt = fit_2pl_irt(Y)
+        self.assertTrue(irt["converged"])
+        self.assertGreater(irt["n_missing"], 0)
+        self.assertTrue(np.all(np.isfinite(irt["alpha"])))
+        self.assertLess(irt["alpha"][29], -0.4)
+        self.assertLess(irt["item_rest_r"][29], -0.25)
+
+        # Reject all-NaN column, +/-inf, and out-of-range finite entries
+        Y_bad_col = Y.copy()
+        Y_bad_col[:, 0] = np.nan
+        with self.assertRaises(ValueError):
+            fit_2pl_irt(Y_bad_col)
+
+        Y_inf = Y.copy()
+        Y_inf[0, 0] = np.inf
+        with self.assertRaises(ValueError):
+            fit_2pl_irt(Y_inf)
+
+        Y_oob = np.array([[0.0, 1.2], [1.0, 0.5]])
+        with self.assertRaises(ValueError):
+            fit_2pl_irt(Y_oob)
+
+    def test_fixed_c_3pl_and_model_weights_and_exports(self) -> None:
+        import ssr_benchmark_cve.eval_stats as es
+
+        self.assertIn("iid_mean_se", es.__all__)
+        rng = np.random.default_rng(123)
+        theta = np.linspace(-2.0, 2.0, 28)
+        alpha = np.full(32, 2.2)
+        alpha[31] = -2.2
+        beta = rng.uniform(-1.0, 1.0, size=32)
+        beta[31] = 0.0
+        c = 0.25
+        sig = 1.0 / (1.0 + np.exp(-(np.outer(theta, alpha) - alpha[None, :] * beta[None, :])))
+        probs = c + (1.0 - c) * sig
+        Y = rng.binomial(10, probs) / 10.0
+        weights = np.array([1.0] * 14 + [0.5] * 14)
+
+        irt = fit_2pl_irt(Y, guessing=c, model_weights=weights)
+        self.assertTrue(irt["converged"])
+        self.assertAlmostEqual(irt["guessing"], 0.25)
+        self.assertLess(irt["alpha"][31], -0.5)
+        r_w = item_rest_correlations(Y, model_weights=weights)
+        self.assertLess(r_w[31], -0.3)
+
+        with self.assertRaises(ValueError):
+            fit_2pl_irt(Y, guessing=1.0)
+        with self.assertRaises(ValueError):
+            fit_2pl_irt(Y, model_weights=np.zeros(28))
+
 
 if __name__ == "__main__":
     unittest.main()

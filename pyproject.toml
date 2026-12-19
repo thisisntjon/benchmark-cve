@@ -4,19 +4,53 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssr-benchmark-cve"
-version = "0.4.1"
-description = "Zero-dependency Benchmark-CVE & errata-row.v1 filter middleware, standalone MIT oracle_grader repair module, Inspect AI & lm-evaluation-harness adapters, plus paired/clustered evaluation statistics and 2PL IRT broken-item radar."
+version = "0.5.0"
+description = "Zero-dependency benchmark errata filter middleware, tamper-resistant Python oracle_grader, native Inspect AI & lm-eval adapters, and sparse-safe 2PL/3PL IRT + clustered evaluation statistics."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "Jonathan Simone", email = "thisisntjon@users.noreply.github.com" }]
+keywords = [
+    "llm-evaluation",
+    "benchmarks",
+    "inspect-ai",
+    "lm-evaluation-harness",
+    "item-response-theory",
+    "errata",
+    "livecodebench",
+    "mmlu-pro",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
 dependencies = []
 
 [project.optional-dependencies]
 stats = ["numpy>=1.26", "scipy>=1.11"]
 
+[project.urls]
+Homepage = "https://simoneresearch.com/errata/"
+Documentation = "https://simoneresearch.com/errata/frontier/"
+Repository = "https://github.com/thisisntjon/benchmark-cve"
+Issues = "https://github.com/thisisntjon/benchmark-cve/issues"
+
+[project.scripts]
+ssr-benchmark-cve = "ssr_benchmark_cve.cli:main"
+
+[project.entry-points.inspect_ai]
+ssr_benchmark_cve = "ssr_benchmark_cve._registry"
+
 [tool.setuptools.packages.find]
 include = ["ssr_benchmark_cve*"]
 
 [tool.setuptools.package-data]
+"ssr_benchmark_cve" = ["py.typed"]
 "ssr_benchmark_cve.cve_middleware" = ["data/*.json"]

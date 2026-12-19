@@ -156,3 +156,56 @@ def process_results_livecodebench(doc: Mapping[str, Any], results: Sequence[str]
     """
     diag = grade_lmeval_result(doc, results)
     return {"pass@1": float(diag["pass@1"])}
+
+
+def make_lmeval_hooks(
+    *,
+    manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
+    timeout: float = 10.0,
+    default_float_tol: float | None = 1e-6,
+    default_case_insensitive: bool = False,
+    patch_dates: bool = True,
+) -> dict[str, Any]:
+    """Build custom-configured `process_docs` and numeric-only `process_results` hooks for lm-eval."""
+    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    drop_ids = quarantine_ids(active_manifest, severities=("Critical",))
+    date_map = {
+        str(p["qid"]): p["true_utc_date"]
+        for p in active_manifest.get("date_patches", [])
+        if abs(int(p["diff_days"])) > 1
+    }
+
+    def _process_docs(dataset: Any) -> Any:
+        if isinstance(dataset, (list, tuple)):
+            kept, _ = filter_lmeval_docs(
+                list(dataset), manifest=active_manifest, patch_dates=patch_dates
+            )
+            return kept
+        filtered = dataset.filter(lambda row: (_extract_doc_id(row) or "") not in drop_ids)
+        if not patch_dates:
+            return filtered
+
+        def _patch_row(row: dict[str, Any]) -> dict[str, Any]:
+            qid = _extract_doc_id(row)
+            if qid is not None and qid in date_map and "contest_date" in row:
+                out = dict(row)
+                out["contest_date"] = date_map[qid]
+                return out
+            return row
+
+        return filtered.map(_patch_row)
+
+    def _process_results(doc: Mapping[str, Any], results: Sequence[str]) -> dict[str, float]:
+        diag = grade_lmeval_result(
+            doc,
+            results,
+            manifest=active_manifest,
+            enforce_quarantine=enforce_quarantine,
+            timeout=timeout,
+            default_float_tol=default_float_tol,
+            default_case_insensitive=default_case_insensitive,
+        )
+        return {"pass@1": float(diag["pass@1"])}
+
+    return {"process_docs": _process_docs, "process_results": _process_results}

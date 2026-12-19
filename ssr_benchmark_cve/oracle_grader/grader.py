@@ -250,27 +250,45 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
         )
 
 
-def _check_quarantine(question_id: str | None, manifest: Mapping[str, Any] | None) -> str | None:
-    if not question_id or not manifest:
-        return None
-    qid_str = str(question_id)
+def build_quarantine_index(manifest: Mapping[str, Any] | None) -> dict[str, str]:
+    """Build an O(1) lookup map of unfixable Critical quarantined question IDs -> refusal reason."""
+    if not manifest:
+        return {}
     fp_ids = {
         str(fp.get("qid"))
         for fp in manifest.get("errata_false_positives", [])
         if isinstance(fp, Mapping) and fp.get("qid") is not None
     }
-    if qid_str in fp_ids:
-        return None
+    index: dict[str, str] = {}
     for item in manifest.get("items", []):
-        if str(item.get("qid")) != qid_str:
+        qid = str(item.get("qid"))
+        if qid in fp_ids or qid in index:
             continue
         for defect in item.get("defects") or []:
             if (
                 defect.get("severity") == "Critical"
                 and defect.get("subcategory") in QUARANTINED_CRITICAL_SUBCATEGORIES
             ):
-                return f"Quarantined Critical defect ({defect['subcategory']}): grading refused to prevent invalid pass/fail"
-    return None
+                index[qid] = (
+                    f"Quarantined Critical defect ({defect['subcategory']}): "
+                    "grading refused to prevent invalid pass/fail"
+                )
+                break
+    return index
+
+
+def _check_quarantine(
+    question_id: str | None,
+    manifest: Mapping[str, Any] | None,
+    quarantine_index: Mapping[str, str] | None = None,
+) -> str | None:
+    if not question_id:
+        return None
+    if quarantine_index is not None:
+        return quarantine_index.get(str(question_id))
+    if not manifest:
+        return None
+    return build_quarantine_index(manifest).get(str(question_id))
 
 
 def grade_submission(
