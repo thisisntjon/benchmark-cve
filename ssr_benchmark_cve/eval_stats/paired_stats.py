@@ -75,6 +75,8 @@ def paired_comparison(
         raise ValueError("Cannot compare empty score sequences")
     if clusters is not None and len(clusters) != n:
         raise ValueError("clusters must match score length")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must lie strictly between 0 and 1, got {alpha!r}")
 
     diffs = [a - b for a, b in zip(scores_a, scores_b)]
     mean_a = sum(scores_a) / n
@@ -87,7 +89,8 @@ def paired_comparison(
     se_unpaired = math.sqrt(se_a * se_a + se_b * se_b)
 
     df_iid = max(1, n - 1)
-    t_crit_iid = float(stats.t.ppf(1.0 - alpha / 2.0, df=df_iid))
+    t_crit_iid_alpha = float(stats.t.ppf(1.0 - alpha / 2.0, df=df_iid))
+    t_crit_iid_95 = float(stats.t.ppf(0.975, df=df_iid))
     if se_iid > 0:
         t_iid = mean_diff / se_iid
         p_iid = float(2.0 * stats.t.sf(abs(t_iid), df=df_iid))
@@ -104,7 +107,8 @@ def paired_comparison(
         n_clusters = n
         df_clust = df_iid
 
-    t_crit_clust = float(stats.t.ppf(1.0 - alpha / 2.0, df=df_clust))
+    t_crit_clust_alpha = float(stats.t.ppf(1.0 - alpha / 2.0, df=df_clust))
+    t_crit_clust_95 = float(stats.t.ppf(0.975, df=df_clust))
     if se_clust > 0:
         t_clust = mean_diff / se_clust
         p_clust = float(2.0 * stats.t.sf(abs(t_clust), df=df_clust))
@@ -124,20 +128,33 @@ def paired_comparison(
     return {
         "n": n,
         "n_clusters": n_clusters,
+        "alpha": float(alpha),
         "mean_a": round(mean_a, 4),
         "mean_b": round(mean_b, 4),
         "diff": round(mean_diff, 4),
         "se_unpaired_naive": round(se_unpaired, 4),
         "se_paired_iid": round(se_iid, 4),
         "se_paired_clustered": round(se_clust, 4),
-        "ci95_paired_iid": [round(mean_diff - t_crit_iid * se_iid, 4), round(mean_diff + t_crit_iid * se_iid, 4)],
+        "ci_paired_iid": [
+            round(mean_diff - t_crit_iid_alpha * se_iid, 4),
+            round(mean_diff + t_crit_iid_alpha * se_iid, 4),
+        ],
+        "ci_paired_clustered": [
+            round(mean_diff - t_crit_clust_alpha * se_clust, 4),
+            round(mean_diff + t_crit_clust_alpha * se_clust, 4),
+        ],
+        "ci95_paired_iid": [
+            round(mean_diff - t_crit_iid_95 * se_iid, 4),
+            round(mean_diff + t_crit_iid_95 * se_iid, 4),
+        ],
         "ci95_paired_clustered": [
-            round(mean_diff - t_crit_clust * se_clust, 4),
-            round(mean_diff + t_crit_clust * se_clust, 4),
+            round(mean_diff - t_crit_clust_95 * se_clust, 4),
+            round(mean_diff + t_crit_clust_95 * se_clust, 4),
         ],
         "p_paired_iid": round(p_iid, 6),
         "p_paired_clustered": round(p_clust, 6),
-        "significant_clustered_05": bool(p_clust < alpha),
+        "significant_clustered": bool(p_clust < alpha),
+        "significant_clustered_05": bool(p_clust < 0.05),
         "wins_a": wins_a,
         "wins_b": wins_b,
         "ties": ties,

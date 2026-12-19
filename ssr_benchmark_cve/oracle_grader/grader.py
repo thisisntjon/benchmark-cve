@@ -19,8 +19,8 @@ from types import ModuleType
 from typing import Any, Mapping, Sequence
 from unittest.mock import patch
 
-from oracle_grader.comparators import SpoofTypeError, compare_stdio_outputs, structural_equal
-from oracle_grader.sandbox_io import PatchedStdinWithBuffer, PatchedStdoutCapture
+from ssr_benchmark_cve.oracle_grader.comparators import SpoofTypeError, compare_stdio_outputs, structural_equal
+from ssr_benchmark_cve.oracle_grader.sandbox_io import PatchedStdinWithBuffer, PatchedStdoutCapture
 
 QUARANTINED_CRITICAL_SUBCATEGORIES = frozenset(
     {

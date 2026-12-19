@@ -6,7 +6,7 @@ and patch corrupted contest dates in <10ms.
 """
 from __future__ import annotations
 
-from cve_middleware.filter_middleware import (
+from ssr_benchmark_cve.cve_middleware.filter_middleware import (
     CanaryViolationError,
     DEFAULT_MANIFEST,
     FORBIDDEN_CANARY_KEYS,
@@ -21,7 +21,7 @@ from cve_middleware.filter_middleware import (
     quarantine_ids,
     validate_errata_v1_row,
 )
-from cve_middleware.schema import (
+from ssr_benchmark_cve.cve_middleware.schema import (
     CVEEntry,
     DatePatch,
     ErrataFalsePositive,

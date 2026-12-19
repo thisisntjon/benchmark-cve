@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from cve_middleware import (
+from ssr_benchmark_cve.cve_middleware import (
     CanaryViolationError,
     DEFAULT_MANIFEST,
     FORBIDDEN_CANARY_KEYS,

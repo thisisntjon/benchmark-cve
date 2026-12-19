@@ -4,12 +4,17 @@ from __future__ import annotations
 import math
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    from ssr_benchmark_cve.eval_stats.irt_radar import fit_2pl_irt, item_rest_correlations
+    from ssr_benchmark_cve.eval_stats.paired_stats import clustered_mean_se, iid_mean_se, paired_comparison, wilson_ci
 
-from eval_stats.irt_radar import fit_2pl_irt, item_rest_correlations
-from eval_stats.paired_stats import clustered_mean_se, iid_mean_se, paired_comparison, wilson_ci
+    _HAS_STATS = True
+except ImportError:
+    _HAS_STATS = False
 
 
+@unittest.skipUnless(_HAS_STATS, "requires optional [stats] extra (numpy, scipy)")
 class TestEvalStats(unittest.TestCase):
     def test_clustered_se_reduces_identically_to_iid_for_singletons(self) -> None:
         vals = [100.0, 0.0, 50.0, 100.0, 20.0, 80.0, 10.0, 90.0]
@@ -71,6 +76,31 @@ class TestEvalStats(unittest.TestCase):
         self.assertGreater(float(np.median(irt["alpha"][:59])), 0.8)
         r_it = item_rest_correlations(Y)
         self.assertLess(r_it[59], -0.3)
+
+    def test_paired_comparison_nondefault_alpha_preserves_true_95_ci_and_05_flag(self) -> None:
+        # 28 clusters with 3 positive shifts -> df=27, clustered p ~= 0.0825 (strictly between 0.05 and 0.10)
+        scores_b = [0.0] * 28
+        scores_a = [100.0, 100.0, 100.0] + [0.0] * 25
+        clusters = [f"c{i}" for i in range(28)]
+
+        res_05 = paired_comparison(scores_a, scores_b, clusters=clusters, alpha=0.05)
+        res_10 = paired_comparison(scores_a, scores_b, clusters=clusters, alpha=0.10)
+
+        self.assertGreater(res_10["p_paired_clustered"], 0.05)
+        self.assertLess(res_10["p_paired_clustered"], 0.10)
+        self.assertEqual(res_10["alpha"], 0.10)
+        # Requested alpha=0.10 flags significant & emits narrower 90% CI excluding 0
+        self.assertTrue(res_10["significant_clustered"])
+        self.assertGreater(res_10["ci_paired_clustered"][0], 0.0)
+        # True 95% fields remain genuine 95% CIs (identical to alpha=0.05 run) & cross 0
+        self.assertFalse(res_10["significant_clustered_05"])
+        self.assertEqual(res_10["ci95_paired_clustered"], res_05["ci95_paired_clustered"])
+        self.assertEqual(res_10["ci95_paired_iid"], res_05["ci95_paired_iid"])
+        self.assertLess(res_10["ci95_paired_clustered"][0], 0.0)
+
+        for bad_alpha in (0.0, 1.0, -0.05, 1.5):
+            with self.assertRaises(ValueError):
+                paired_comparison(scores_a, scores_b, alpha=bad_alpha)
 
 
 if __name__ == "__main__":

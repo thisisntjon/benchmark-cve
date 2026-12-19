@@ -8,8 +8,8 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
-from cve_middleware import DEFAULT_MANIFEST, load_manifest, quarantine_ids
-from oracle_grader import (
+from ssr_benchmark_cve.cve_middleware import DEFAULT_MANIFEST, load_manifest, quarantine_ids
+from ssr_benchmark_cve.oracle_grader import (
     QUARANTINED_CRITICAL_SUBCATEGORIES,
     PatchedBuffer,
     PatchedStdinWithBuffer,
@@ -19,7 +19,7 @@ from oracle_grader import (
     grade_submission,
     structural_equal,
 )
-from oracle_grader.grader import _check_quarantine
+from ssr_benchmark_cve.oracle_grader.grader import _check_quarantine
 
 
 class TestOracleGrader(unittest.TestCase):
@@ -198,7 +198,7 @@ class TestOracleGrader(unittest.TestCase):
                 ctx.Process = wrapped_process  # type: ignore[method-assign]
                 return ctx
 
-            with patch("oracle_grader.grader.multiprocessing.get_context", side_effect=spy_get_context):
+            with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context", side_effect=spy_get_context):
                 r_stdio = grade_submission(
                     "import sys\na = int(sys.stdin.readline()); b = int(sys.stdin.readline()); print(a + b)\n",
                     io_file=stdio_path,
