@@ -71,18 +71,20 @@ jobs:
                   shutil.copy(repo / "tests" / fname, td_path / "tests" / fname)
               shutil.copytree(repo / "examples", td_path / "examples")
               check_code = (
-                  "import importlib.util, pathlib, ssr_benchmark_cve; "
-                  "from ssr_benchmark_cve.cve_middleware import load_manifest; "
-                  "from ssr_benchmark_cve.oracle_grader import grade_submission; "
-                  "assert pathlib.Path(ssr_benchmark_cve.__file__).resolve().is_relative_to(pathlib.Path(r'" + str(vdir) + "').resolve()); "
-                  "assert importlib.util.find_spec('adapters') is None, 'Top-level adapters/ collision detected'; "
-                  "m = load_manifest(); assert len(m['errata_rows_v1']) == 47; "
-                  "r = grade_submission('print(42)\\n', ['\\n'], ['42\\n']); assert r.passed; "
-                  "print('ISOLATED WHEEL OK:', ssr_benchmark_cve.__file__)"
+                  "import importlib.util, pathlib, ssr_benchmark_cve\n"
+                  "from ssr_benchmark_cve.cve_middleware import load_manifest\n"
+                  "from ssr_benchmark_cve.oracle_grader import grade_submission\n"
+                  f"if not pathlib.Path(ssr_benchmark_cve.__file__).resolve().is_relative_to(pathlib.Path({str(vdir)!r}).resolve()): raise SystemExit('outside venv')\n"
+                  "if importlib.util.find_spec('adapters') is not None: raise SystemExit('Top-level adapters/ collision detected')\n"
+                  "m = load_manifest()\n"
+                  "if len(m['errata_rows_v1']) != 47: raise SystemExit('unexpected manifest count')\n"
+                  "r = grade_submission('print(42)\\n', ['\\n'], ['42\\n'])\n"
+                  "if not r.passed: raise SystemExit('grader failed')\n"
+                  "print('ISOLATED WHEEL OK:', ssr_benchmark_cve.__file__)\n"
               )
-              subprocess.run([str(vpy), "-B", "-c", check_code], check=True, env=env, cwd=td)
+              subprocess.run([str(vpy), "-B", "-O", "-c", check_code], check=True, env=env, cwd=td)
               subprocess.run(
-                  [str(vpy), "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+                  [str(vpy), "-B", "-O", "-m", "unittest", "discover", "-s", "tests", "-v"],
                   check=True,
                   env=env,
                   cwd=td,
