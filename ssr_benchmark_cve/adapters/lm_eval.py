@@ -8,14 +8,24 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from adapters.inspect_ai import extract_python_code
-from cve_middleware import (
+from ssr_benchmark_cve.adapters.inspect_ai import extract_python_code
+from ssr_benchmark_cve.cve_middleware import (
     DEFAULT_MANIFEST,
     filter_by_errata_rows,
     filter_samples,
     load_manifest,
+    quarantine_ids,
 )
-from oracle_grader import GradeResult, grade_submission
+from ssr_benchmark_cve.oracle_grader import GradeResult, grade_submission
+
+
+def _extract_doc_id(doc: Mapping[str, Any]) -> str | None:
+    """Extract a canonical benchmark ID consistently from `question_id`, `qid`, or `id`."""
+    for key in ("question_id", "qid", "id"):
+        val = doc.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+    return None
 
 
 def filter_lmeval_docs(
@@ -61,19 +71,17 @@ def process_docs_livecodebench(dataset: Any) -> Any:
         return kept
 
     # Duck-typed Hugging Face Dataset path without importing `datasets`
-    from cve_middleware import quarantine_ids
-
     drop_ids = quarantine_ids(manifest, severities=("Critical",))
     date_map = {
         str(p["qid"]): p["true_utc_date"]
         for p in manifest.get("date_patches", [])
         if abs(int(p["diff_days"])) > 1
     }
-    filtered = dataset.filter(lambda row: str(row.get("question_id", row.get("id", ""))) not in drop_ids)
+    filtered = dataset.filter(lambda row: (_extract_doc_id(row) or "") not in drop_ids)
 
     def _patch_row(row: dict[str, Any]) -> dict[str, Any]:
-        qid = str(row.get("question_id", row.get("id", "")))
-        if qid in date_map and "contest_date" in row:
+        qid = _extract_doc_id(row)
+        if qid is not None and qid in date_map and "contest_date" in row:
             out = dict(row)
             out["contest_date"] = date_map[qid]
             return out
@@ -87,18 +95,28 @@ def grade_lmeval_result(
     results: Sequence[str],
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
 ) -> dict[str, Any]:
-    """Grade one lm-eval generation response via oracle_grader with quarantine refusal."""
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
-    qid = doc.get("question_id") or doc.get("id")
+    """Grade one lm-eval generation response via oracle_grader with structured diagnostics."""
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
+    qid = _extract_doc_id(doc)
     raw_completion = results[0] if results else ""
     code = extract_python_code(str(raw_completion))
 
-    inputs = doc.get("inputs", [])
-    outputs = doc.get("outputs", [])
+    io_file = doc.get("io_file")
+    if io_file is not None:
+        inputs = doc.get("inputs")
+        outputs = doc.get("outputs")
+    else:
+        inputs = doc.get("inputs", [])
+        outputs = doc.get("outputs", [])
     fn_name = doc.get("fn_name")
     float_tol = doc.get("float_tol", default_float_tol)
     case_insensitive = bool(doc.get("case_insensitive", default_case_insensitive))
@@ -107,17 +125,21 @@ def grade_lmeval_result(
         code,
         inputs,
         outputs,
+        io_file=io_file,
         fn_name=fn_name,
         timeout=timeout,
         float_tol=float_tol,
         case_insensitive=case_insensitive,
-        question_id=str(qid) if qid is not None else None,
+        question_id=qid,
         manifest=active_manifest,
     )
     return {
         "pass@1": 1.0 if res.passed else 0.0,
         "status": res.status,
         "quarantined": res.status == "QUARANTINED_REFUSED",
+        "quarantine_enforced": bool(enforce_quarantine),
+        "quarantine_checked": bool(enforce_quarantine and qid is not None),
+        "question_id": qid,
         "n_tests": res.n_tests,
         "failed_idx": res.failed_idx,
         "elapsed_seconds": res.elapsed_seconds,
@@ -125,6 +147,12 @@ def grade_lmeval_result(
     }
 
 
-def process_results_livecodebench(doc: Mapping[str, Any], results: Sequence[str]) -> dict[str, Any]:
-    """Drop-in lm-eval YAML `process_results` hook returning `pass@1` + diagnostic status."""
-    return grade_lmeval_result(doc, results)
+def process_results_livecodebench(doc: Mapping[str, Any], results: Sequence[str]) -> dict[str, float]:
+    """Drop-in lm-eval YAML `process_results` hook returning numeric-only metrics (`pass@1`).
+
+    lm-evaluation-harness v0.4.x collects every key returned by `process_results` and defaults
+    unconfigured keys to numeric `mean` aggregation, so returning string/None fields raises
+    `TypeError`. Use `grade_lmeval_result()` when you need rich per-item diagnostic metadata.
+    """
+    diag = grade_lmeval_result(doc, results)
+    return {"pass@1": float(diag["pass@1"])}

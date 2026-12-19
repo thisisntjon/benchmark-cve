@@ -3,26 +3,35 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from adapters.inspect_ai import (
+import ssr_benchmark_cve
+from ssr_benchmark_cve.adapters.inspect_ai import (
     bind_inspect_oracle_scorer,
     extract_python_code,
     filter_and_patch_inspect_samples,
     make_inspect_oracle_scorer,
     score_inspect_state_sync,
 )
-from adapters.lm_eval import (
+from ssr_benchmark_cve.adapters.lm_eval import (
     filter_lmeval_docs,
     grade_lmeval_result,
     process_docs_livecodebench,
     process_results_livecodebench,
 )
-from cve_middleware import CanaryViolationError, validate_errata_v1_row
+from ssr_benchmark_cve.cve_middleware import (
+    CanaryViolationError,
+    DEFAULT_MANIFEST,
+    load_manifest,
+    quarantine_ids,
+    validate_errata_v1_row,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -162,13 +171,30 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual([r["question_id"] for r in hf_out], ["1873_A"])
         self.assertEqual(hf_out[0]["contest_date"], "2023-09-21")
 
+        # process_results_livecodebench must return strictly numeric metrics for lm-eval v0.4.x aggregation
         res_ok = process_results_livecodebench(hf_out[0], ["```python\nprint('yes')\n```"])
-        self.assertEqual(res_ok["pass@1"], 1.0)
-        self.assertEqual(res_ok["status"], "PASS")
+        self.assertEqual(res_ok, {"pass@1": 1.0})
+        res_q_hook = process_results_livecodebench(raw_docs[1], ["print(0)"])
+        self.assertEqual(res_q_hook, {"pass@1": 0.0})
+        # Simulate lm-eval v0.4.13 evaluator.py default mean aggregation over every returned key
+        collected: dict[str, list] = {}
+        for row in (res_ok, res_q_hook):
+            for k, v in row.items():
+                self.assertIsInstance(v, (int, float))
+                self.assertNotIsInstance(v, bool)
+                collected.setdefault(k, []).append(v)
+        means = {k: sum(vals) / len(vals) for k, vals in collected.items()}
+        self.assertAlmostEqual(means["pass@1"], 0.5)
+
+        res_diag = grade_lmeval_result(hf_out[0], ["```python\nprint('yes')\n```"])
+        self.assertEqual(res_diag["pass@1"], 1.0)
+        self.assertEqual(res_diag["status"], "PASS")
+        self.assertTrue(res_diag["quarantine_checked"])
 
         res_q = grade_lmeval_result(raw_docs[1], ["print(0)"])
         self.assertEqual(res_q["pass@1"], 0.0)
         self.assertTrue(res_q["quarantined"])
+        self.assertTrue(res_q["quarantine_checked"])
 
         # E1 fail-closed on lm-eval docs with missing/empty or unequal test arrays
         res_empty = grade_lmeval_result({"question_id": "clean_missing"}, ["print(42)"])
@@ -205,13 +231,173 @@ class TestAdapters(unittest.TestCase):
         with self.assertRaises(CanaryViolationError):
             validate_errata_v1_row(bc_row, strict_canary=True)
 
+    def test_enforce_quarantine_opt_out_and_io_file_across_inspect_and_lmeval(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        st_pruned = SimpleNamespace(
+            sample_id="1883_B",
+            metadata={"inputs": ["1\n"], "outputs": ["YES\n"], "case_insensitive": True},
+            output=SimpleNamespace(completion="```python\nprint('yes')\n```"),
+        )
+
+        # Default enforce_quarantine=True refuses pruned_weak_suite (1883_B)
+        sc_default = asyncio.run(make_inspect_oracle_scorer(timeout=5.0)(st_pruned, None))
+        self.assertEqual(sc_default.value, "I")
+        self.assertEqual(sc_default.metadata["status"], "QUARANTINED_REFUSED")
+        self.assertTrue(sc_default.metadata["quarantine_enforced"])
+
+        # Explicit enforce_quarantine=False grades cleanly without needing a synthetic empty manifest
+        sc_optout = asyncio.run(
+            make_inspect_oracle_scorer(manifest=manifest, enforce_quarantine=False, timeout=5.0)(st_pruned, None)
+        )
+        self.assertEqual(sc_optout.value, "C")
+        self.assertEqual(sc_optout.metadata["status"], "PASS")
+        self.assertFalse(sc_optout.metadata["quarantine_enforced"])
+
+        sc_sync_optout = score_inspect_state_sync(st_pruned, None, enforce_quarantine=False, timeout=5.0)
+        self.assertEqual(sc_sync_optout.value, "C")
+        self.assertFalse(sc_sync_optout.metadata["quarantine_enforced"])
+
+        # Same parity in lm-evaluation-harness adapter
+        lm_doc = {"question_id": "1883_B", "inputs": ["1\n"], "outputs": ["YES\n"], "case_insensitive": True}
+        lm_default = grade_lmeval_result(lm_doc, ["print('yes')"], timeout=5.0)
+        self.assertEqual(lm_default["pass@1"], 0.0)
+        self.assertTrue(lm_default["quarantined"])
+        self.assertTrue(lm_default["quarantine_enforced"])
+
+        lm_optout = grade_lmeval_result(lm_doc, ["print('yes')"], manifest=manifest, enforce_quarantine=False, timeout=5.0)
+        self.assertEqual(lm_optout["pass@1"], 1.0)
+        self.assertEqual(lm_optout["status"], "PASS")
+        self.assertFalse(lm_optout["quarantined"])
+        self.assertFalse(lm_optout["quarantine_enforced"])
+
+        # io_file forwarding through both adapters + fail-closed conflict
+        with tempfile.TemporaryDirectory() as tmp:
+            io_path = Path(tmp) / "suite.json"
+            io_path.write_text(json.dumps({"inputs": ["7\n"], "outputs": ["14\n"]}), encoding="utf-8")
+
+            st_io = SimpleNamespace(
+                sample_id="clean_io_1",
+                metadata={"io_file": str(io_path)},
+                output=SimpleNamespace(completion="print(int(input()) * 2)\n"),
+            )
+            sc_io = asyncio.run(make_inspect_oracle_scorer(timeout=5.0)(st_io, SimpleNamespace(text="ignored")))
+            self.assertEqual(sc_io.value, "C")
+            self.assertEqual(sc_io.metadata["status"], "PASS")
+            self.assertEqual(sc_io.metadata["n_tests"], 1)
+
+            lm_io = grade_lmeval_result(
+                {"question_id": "clean_io_1", "io_file": str(io_path)},
+                ["print(int(input()) * 2)\n"],
+                timeout=5.0,
+            )
+            self.assertEqual(lm_io["pass@1"], 1.0)
+            self.assertEqual(lm_io["n_tests"], 1)
+
+            # Conflict (both io_file and inline inputs) fails closed
+            lm_conflict = grade_lmeval_result(
+                {"question_id": "clean_io_1", "io_file": str(io_path), "inputs": ["7\n"], "outputs": ["14\n"]},
+                ["print(int(input()) * 2)\n"],
+                timeout=5.0,
+            )
+            self.assertEqual(lm_conflict["pass@1"], 0.0)
+            self.assertEqual(lm_conflict["status"], "INVALID_TEST_SET")
+
+    def test_lmeval_qid_parity_across_dataset_and_missing_id_honesty(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        all_91 = sorted(quarantine_ids(manifest, severities=("Critical", "Minor"), include_major_date_leaks=True))
+        self.assertEqual(len(all_91), 91)
+        qid_only_rows = [{"qid": qid, "contest_date": "2023-08-21" if qid == "1873_A" else "2024-01-01"} for qid in all_91]
+
+        kept_list = process_docs_livecodebench(qid_only_rows)
+        kept_ds = process_docs_livecodebench(_DuckHFDataset(qid_only_rows)).to_list()
+        self.assertEqual(len(kept_list), 44)  # 91 - 47 Critical
+        self.assertEqual(len(kept_ds), 44)
+        self.assertEqual([r["qid"] for r in kept_ds], [r["qid"] for r in kept_list])
+        patched_1873 = next(r for r in kept_ds if r["qid"] == "1873_A")
+        self.assertEqual(patched_1873["contest_date"], "2023-09-21")
+
+        # grade_lmeval_result resolves qid cleanly and refuses quarantined item
+        r_qid = grade_lmeval_result({"qid": "1883_B", "inputs": ["1\n"], "outputs": ["YES\n"]}, ["print('YES')"])
+        self.assertTrue(r_qid["quarantined"])
+        self.assertTrue(r_qid["quarantine_enforced"])
+        self.assertTrue(r_qid["quarantine_checked"])
+        self.assertEqual(r_qid["question_id"], "1883_B")
+
+        # Missing ID reports quarantine_checked=False honestly
+        r_noid = grade_lmeval_result({"inputs": ["1\n"], "outputs": ["1\n"]}, ["print(input())"], timeout=5.0)
+        self.assertEqual(r_noid["pass@1"], 1.0)
+        self.assertTrue(r_noid["quarantine_enforced"])
+        self.assertFalse(r_noid["quarantine_checked"])
+        self.assertIsNone(r_noid["question_id"])
+
+    def test_inspect_ai_auto_numeric_sample_id_does_not_mask_metadata_question_id(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        repairable = {"float_no_tolerance", "py311_int_str_digit_cap"}
+        all_91 = sorted(quarantine_ids(manifest, severities=("Critical", "Minor"), include_major_date_leaks=True))
+        unfixable_34 = sorted(
+            {
+                str(it["qid"])
+                for it in manifest["items"]
+                if any(
+                    d["severity"] == "Critical" and d["subcategory"] not in repairable
+                    for d in (it.get("defects") or [])
+                )
+            }
+        )
+        self.assertEqual(len(unfixable_34), 34)
+
+        # Inspect AI 0.3.295+ assigns 1-based integer ids when Sample.id is omitted
+        auto_samples = [
+            SimpleNamespace(id=idx, metadata={"question_id": qid, "contest_date": "2023-08-21" if qid == "1873_A" else "2024-01-01"})
+            for idx, qid in enumerate(all_91, start=1)
+        ]
+        kept, rep = filter_and_patch_inspect_samples(auto_samples, manifest=manifest, patch_dates=True)
+        self.assertEqual(rep["dropped_count"], 47)
+        self.assertEqual(len(kept), 44)
+        patched = next(s for s in kept if s.metadata["question_id"] == "1873_A")
+        self.assertEqual(patched.metadata["contest_date"], "2023-09-21")
+
+        # Scorer alone with auto-assigned integer sample_id=1..34 must refuse all 34/34 unfixable items
+        refused = 0
+        for idx, qid in enumerate(unfixable_34, start=1):
+            st = SimpleNamespace(
+                sample_id=idx,
+                metadata={"question_id": qid, "inputs": ["1\n"], "outputs": ["1\n"]},
+                output=SimpleNamespace(completion="print(1)\n"),
+            )
+            sc = score_inspect_state_sync(st, None, manifest=manifest, timeout=5.0)
+            self.assertEqual(sc.value, "I")
+            self.assertEqual(sc.metadata["status"], "QUARANTINED_REFUSED")
+            self.assertEqual(sc.metadata["question_id"], qid)
+            self.assertTrue(sc.metadata["quarantine_checked"])
+            refused += 1
+        self.assertEqual(refused, 34)
+
+        # Missing ID reports quarantine_checked=False honestly
+        st_noid = SimpleNamespace(
+            sample_id=None,
+            metadata={"inputs": ["1\n"], "outputs": ["1\n"]},
+            output=SimpleNamespace(completion="print(1)\n"),
+        )
+        sc_noid = score_inspect_state_sync(st_noid, None, manifest=manifest, timeout=5.0)
+        self.assertEqual(sc_noid.value, "C")
+        self.assertTrue(sc_noid.metadata["quarantine_enforced"])
+        self.assertFalse(sc_noid.metadata["quarantine_checked"])
+        self.assertIsNone(sc_noid.metadata["question_id"])
+
     def test_runnable_adapter_examples_exit_zero(self) -> None:
+        examples_dir = REPO_ROOT / "examples"
+        if not examples_dir.is_dir():
+            self.skipTest("examples/ directory not bundled alongside standalone wheel tests")
+        expected_pkg = str(Path(ssr_benchmark_cve.__file__).resolve())
         for script in (
-            REPO_ROOT / "examples" / "inspect_ai_livecodebench_task.py",
-            REPO_ROOT / "examples" / "lm_eval_livecodebench_hook.py",
+            examples_dir / "inspect_ai_livecodebench_task.py",
+            examples_dir / "lm_eval_livecodebench_hook.py",
         ):
             proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=False)
             self.assertEqual(proc.returncode, 0, f"{script.name} failed:\n{proc.stdout}\n{proc.stderr}")
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["package_file"], expected_pkg)
 
 
 if __name__ == "__main__":

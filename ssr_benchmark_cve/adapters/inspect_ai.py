@@ -20,13 +20,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Iterable, Mapping, Sequence
 
-from cve_middleware import (
+from ssr_benchmark_cve.cve_middleware import (
     DEFAULT_MANIFEST,
     inspect_ai_errata_filter,
     inspect_ai_filter,
     load_manifest,
 )
-from oracle_grader import GradeResult, grade_submission
+from ssr_benchmark_cve.oracle_grader import GradeResult, grade_submission
 
 _FENCED_PY_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 
@@ -56,6 +56,60 @@ def _build_score(value: str, answer: str, explanation: str, metadata: dict[str, 
         return Score(value=value, answer=answer, explanation=explanation, metadata=metadata)
     except ImportError:
         return InspectScore(value=value, answer=answer, explanation=explanation, metadata=metadata)
+
+
+def _resolve_inspect_sample_id(sample: Any, id_key: str = "id") -> str:
+    """Resolve sample ID preferring explicit metadata question_id/qid over auto-assigned Sample.id."""
+    if isinstance(sample, Mapping):
+        meta = sample.get("metadata")
+        if id_key == "id" and isinstance(meta, Mapping):
+            for key in ("question_id", "qid"):
+                val = meta.get(key)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()
+        for key in (id_key, "question_id", "qid", "id"):
+            val = sample.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+        if isinstance(meta, Mapping):
+            for key in ("question_id", "qid", "id"):
+                val = meta.get(key)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()
+        return ""
+    meta = getattr(sample, "metadata", None)
+    if id_key == "id" and isinstance(meta, Mapping):
+        for key in ("question_id", "qid"):
+            val = meta.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+    for attr in (id_key, "id", "question_id", "qid"):
+        val = getattr(sample, attr, None)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+    if isinstance(meta, Mapping):
+        for key in ("question_id", "qid", "id"):
+            val = meta.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+    return ""
+
+
+def _resolve_inspect_qid(state: Any, meta: Mapping[str, Any]) -> str | None:
+    """Resolve question_id for scoring, preferring explicit metadata IDs over auto-generated sample_id.
+
+    Inspect AI 0.3.295+ assigns 1-based integer `sample_id` values to static samples lacking
+    explicit `Sample.id`; checking `metadata.question_id` / `metadata.qid` / `metadata.id` first
+    prevents auto-assigned integers from masking manifest question IDs during quarantine lookup.
+    """
+    for key in ("question_id", "qid", "id"):
+        val = meta.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+    sample_id = getattr(state, "sample_id", None)
+    if sample_id is not None and str(sample_id).strip() != "":
+        return str(sample_id).strip()
+    return None
 
 
 def filter_and_patch_inspect_samples(
@@ -95,11 +149,7 @@ def filter_and_patch_inspect_samples(
     dates_patched = 0
 
     for sample in samples:
-        sid = str(
-            sample[id_key]
-            if isinstance(sample, Mapping) and id_key in sample
-            else getattr(sample, id_key, getattr(sample, "id", ""))
-        )
+        sid = _resolve_inspect_sample_id(sample, id_key=id_key)
         if not keep_fn(sample):
             dropped_ids.append(sid)
             continue
@@ -136,29 +186,42 @@ def score_inspect_state_sync(
     target: Any = None,
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
 ) -> Any:
     """Explicit synchronous helper grading one Inspect AI-shaped TaskState via oracle_grader.
 
-    Fails closed (`value='I'`, `status='INVALID_TEST_SET'`, `n_tests=0`) if `inputs` or
-    `outputs` are missing, empty, or unequal in length.
+    When `enforce_quarantine=True` (default), `manifest=None` loads `DEFAULT_MANIFEST` so
+    unfixable Critical items fail closed with `QUARANTINED_REFUSED`. Set `enforce_quarantine=False`
+    for explicit grader-only ablations without passing a synthetic empty manifest.
+    Fails closed (`value='I'`, `status='INVALID_TEST_SET'`, `n_tests=0`) if test cases are
+    missing, conflicting, empty, or unequal in length.
     """
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
     meta = getattr(state, "metadata", None) or {}
-    qid = getattr(state, "sample_id", None) or meta.get("question_id") or meta.get("id")
+    qid = _resolve_inspect_qid(state, meta)
     output_obj = getattr(state, "output", None)
     completion = getattr(output_obj, "completion", None) if output_obj is not None else str(state)
     code = extract_python_code(str(completion or ""))
 
-    inputs = meta.get("inputs", [])
-    if "outputs" in meta:
-        outputs = meta["outputs"]
-    elif target is not None:
-        outputs = [str(getattr(target, "text", target))]
+    io_file = meta.get("io_file")
+    if io_file is not None:
+        inputs = meta.get("inputs")
+        outputs = meta.get("outputs")
     else:
-        outputs = []
+        inputs = meta.get("inputs", [])
+        if "outputs" in meta:
+            outputs = meta["outputs"]
+        elif target is not None:
+            outputs = [str(getattr(target, "text", target))]
+        else:
+            outputs = []
     fn_name = meta.get("fn_name")
     float_tol = meta.get("float_tol", default_float_tol)
     case_insensitive = bool(meta.get("case_insensitive", default_case_insensitive))
@@ -167,11 +230,12 @@ def score_inspect_state_sync(
         code,
         inputs,
         outputs,
+        io_file=io_file,
         fn_name=fn_name,
         timeout=timeout,
         float_tol=float_tol,
         case_insensitive=case_insensitive,
-        question_id=str(qid) if qid is not None else None,
+        question_id=qid,
         manifest=active_manifest,
     )
     val = "C" if res.passed else "I"
@@ -186,7 +250,9 @@ def score_inspect_state_sync(
             "failed_idx": res.failed_idx,
             "elapsed_seconds": res.elapsed_seconds,
             "quarantine_reason": res.quarantine_reason,
-            "question_id": str(qid) if qid is not None else None,
+            "quarantine_enforced": bool(enforce_quarantine),
+            "quarantine_checked": bool(enforce_quarantine and qid is not None),
+            "question_id": qid,
         },
     )
 
@@ -194,6 +260,7 @@ def score_inspect_state_sync(
 def _make_inspect_oracle_scorer_impl(
     *,
     manifest: dict[str, Any] | None = None,
+    enforce_quarantine: bool = True,
     timeout: float = 10.0,
     default_float_tol: float | None = 1e-6,
     default_case_insensitive: bool = False,
@@ -203,7 +270,11 @@ def _make_inspect_oracle_scorer_impl(
     Runs `oracle_grader.grade_submission` via `asyncio.to_thread` so blocking subprocess
     grading does not stall Inspect AI's asyncio event loop.
     """
-    active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
+    active_manifest = (
+        None
+        if not enforce_quarantine
+        else (manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST))
+    )
 
     async def score(state: Any, target: Any = None) -> Any:
         return await asyncio.to_thread(
@@ -211,6 +282,7 @@ def _make_inspect_oracle_scorer_impl(
             state,
             target,
             manifest=active_manifest,
+            enforce_quarantine=enforce_quarantine,
             timeout=timeout,
             default_float_tol=default_float_tol,
             default_case_insensitive=default_case_insensitive,

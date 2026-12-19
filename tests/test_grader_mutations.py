@@ -1,18 +1,24 @@
-"""15-case deterministic adversarial grader mutation test suite for oracle_grader (100% stdlib).
+"""21-case deterministic adversarial grader mutation test suite for oracle_grader (100% stdlib).
 
-Proves oracle_grader deterministically catches all 5 required trap families while accepting valid controls:
+Proves oracle_grader deterministically catches all 7 required trap families while accepting valid controls:
   1. Spoofed __eq__ traps (custom class, int subclass nested in container, self-referential cyclic list)
   2. Float tolerance & numeric confusion traps (Polygon tolerance, NaN/Inf, 17-digit int, bool/int)
   3. Stdin / buffer / stdout traps (stateful buffer.readline + stdout.buffer, extra stdout junk, case flag)
   4. Global exec / state isolation / SystemExit traps (stdio globals, call-based self/arg isolation, exit(1))
   5. Timeout / infinite-loop / recursion traps (while True, time.sleep, RecursionError)
+  6. Fail-closed malformed / empty / unequal inline test sets (M16-M18)
+  7. Fail-closed io_file validation & pruned_weak_suite quarantine traps (M19-M21)
 """
 from __future__ import annotations
 
+import json
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
-from oracle_grader import grade_submission
+from ssr_benchmark_cve.cve_middleware import DEFAULT_MANIFEST, load_manifest
+from ssr_benchmark_cve.oracle_grader import grade_submission
 
 
 class TestGraderMutations(unittest.TestCase):
@@ -187,7 +193,7 @@ class TestGraderMutations(unittest.TestCase):
     def test_m16_empty_test_set_fails_closed_without_worker_launch(self) -> None:
         from unittest.mock import patch
 
-        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+        with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
             r_stdio = grade_submission("print(42)\n", [], [], timeout=5.0)
             r_call = grade_submission("def solve(x): return x\n", [], [], fn_name="solve", timeout=5.0)
             mock_ctx.assert_not_called()
@@ -200,7 +206,7 @@ class TestGraderMutations(unittest.TestCase):
     def test_m17_unequal_test_arrays_fail_closed_without_truncation(self) -> None:
         from unittest.mock import patch
 
-        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+        with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
             r_more_in = grade_submission("print(input())\n", ["1\n", "2\n", "3\n"], ["1\n"], timeout=5.0)
             r_more_out = grade_submission("print(input())\n", ["1\n"], ["1\n", "2\n"], timeout=5.0)
             r_call_unequal = grade_submission("def f(x): return x\n", ["1", "2"], ["1"], fn_name="f", timeout=5.0)
@@ -214,7 +220,7 @@ class TestGraderMutations(unittest.TestCase):
     def test_m18_malformed_none_string_or_non_str_test_arrays_fail_closed(self) -> None:
         from unittest.mock import patch
 
-        with patch("oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+        with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
             r_none = grade_submission("print(1)\n", None, ["1\n"], timeout=5.0)  # type: ignore[arg-type]
             r_str = grade_submission("print(1)\n", "1", "1", timeout=5.0)  # type: ignore[arg-type]
             r_non_str_elem = grade_submission("print(1)\n", [1], ["1"], timeout=5.0)  # type: ignore[list-item]
@@ -224,6 +230,66 @@ class TestGraderMutations(unittest.TestCase):
             self.assertFalse(res.passed)
             self.assertEqual(res.status, "INVALID_TEST_SET")
             self.assertEqual(res.n_tests, 0)
+
+    # --- Family 7: io_file fail-closed & pruned_weak_suite quarantine traps (M19-M21) ---
+
+    def test_m19_io_file_conflict_missing_or_empty_fails_closed_without_worker_launch(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            valid = Path(tmp) / "ok.json"
+            valid.write_text(json.dumps({"inputs": ["1\n"], "outputs": ["1\n"]}), encoding="utf-8")
+            empty_file = Path(tmp) / "empty.json"
+            empty_file.write_text("", encoding="utf-8")
+            missing = Path(tmp) / "does_not_exist.json"
+
+            with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+                r_conflict = grade_submission("print(1)\n", ["1\n"], ["1\n"], io_file=valid, timeout=5.0)
+                r_missing = grade_submission("print(1)\n", io_file=missing, timeout=5.0)
+                r_dir = grade_submission("print(1)\n", io_file=tmp, timeout=5.0)
+                r_empty = grade_submission("print(1)\n", io_file=empty_file, timeout=5.0)
+                r_blank = grade_submission("print(1)\n", io_file="   ", timeout=5.0)
+                mock_ctx.assert_not_called()
+
+            for res in (r_conflict, r_missing, r_dir, r_empty, r_blank):
+                self.assertFalse(res.passed)
+                self.assertEqual(res.status, "INVALID_TEST_SET")
+                self.assertEqual(res.n_tests, 0)
+
+    def test_m20_io_file_malformed_json_empty_or_unequal_arrays_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cases = {
+                "bad_json.json": "{not valid json",
+                "list_root.json": json.dumps(["1", "1"]),
+                "empty_arrays.json": json.dumps({"inputs": [], "outputs": []}),
+                "unequal.json": json.dumps({"inputs": ["1\n", "2\n"], "outputs": ["1\n"]}),
+                "non_str.json": json.dumps({"inputs": [123], "outputs": ["123"]}),
+            }
+            for name, content in cases.items():
+                p = Path(tmp) / name
+                p.write_text(content, encoding="utf-8")
+                res = grade_submission("print(1)\n", io_file=p, timeout=5.0)
+                self.assertFalse(res.passed, f"{name} must fail closed")
+                self.assertEqual(res.status, "INVALID_TEST_SET", f"{name} got {res.status}")
+                self.assertEqual(res.n_tests, 0)
+
+    def test_m21_pruned_weak_suite_quarantine_blocks_1883_b_and_arc188_b_without_worker_launch(self) -> None:
+        from unittest.mock import patch
+
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context") as mock_ctx:
+            r_1883 = grade_submission(
+                "print('YES')\n", ["1\n"], ["YES\n"], question_id="1883_B", manifest=manifest, timeout=5.0
+            )
+            r_arc = grade_submission(
+                "print('Yes')\n", ["1\n"], ["Yes\n"], question_id="arc188_b", manifest=manifest, timeout=5.0
+            )
+            mock_ctx.assert_not_called()
+
+        for res in (r_1883, r_arc):
+            self.assertFalse(res.passed)
+            self.assertEqual(res.status, "QUARANTINED_REFUSED")
+            self.assertIn("pruned_weak_suite", res.quarantine_reason or "")
 
 
 if __name__ == "__main__":

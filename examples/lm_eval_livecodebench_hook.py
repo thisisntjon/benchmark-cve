@@ -4,18 +4,25 @@ Run directly:
     python examples/lm_eval_livecodebench_hook.py
 
 In an lm-evaluation-harness YAML task config (e.g., LiveCodeBench #4735):
-    process_docs: !function adapters.lm_eval.process_docs_livecodebench
-    process_results: !function adapters.lm_eval.process_results_livecodebench
+    process_docs: !function ssr_benchmark_cve.adapters.lm_eval.process_docs_livecodebench
+    process_results: !function ssr_benchmark_cve.adapters.lm_eval.process_results_livecodebench
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if importlib.util.find_spec("ssr_benchmark_cve") is None:
+    sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from adapters.lm_eval import process_docs_livecodebench, process_results_livecodebench
+import ssr_benchmark_cve
+from ssr_benchmark_cve.adapters.lm_eval import (
+    grade_lmeval_result,
+    process_docs_livecodebench,
+    process_results_livecodebench,
+)
 
 
 def main() -> int:
@@ -51,18 +58,25 @@ def main() -> int:
         "    print('yes' if (s[0]=='a' or s[1]=='b' or s[2]=='c') else 'no')\n"
         "```"
     )
-    res_pass = process_results_livecodebench(clean_docs[0], [valid_gen])
-    res_quarantined = process_results_livecodebench(docs[1], ["```python\nprint(0)\n```"])
+    metric_pass = process_results_livecodebench(clean_docs[0], [valid_gen])
+    metric_quarantined = process_results_livecodebench(docs[1], ["```python\nprint(0)\n```"])
+    diag_pass = grade_lmeval_result(clean_docs[0], [valid_gen])
+    diag_quarantined = grade_lmeval_result(docs[1], ["```python\nprint(0)\n```"])
 
     out = {
+        "package_file": str(Path(ssr_benchmark_cve.__file__).resolve()),
         "clean_doc_ids": [d["question_id"] for d in clean_docs],
         "patched_1873_A_date": clean_docs[0]["contest_date"],
-        "valid_fast_io_result": res_pass,
-        "quarantined_refusal_result": res_quarantined,
+        "lm_eval_metric_pass": metric_pass,
+        "lm_eval_metric_quarantined": metric_quarantined,
+        "valid_fast_io_diagnostic": diag_pass,
+        "quarantined_refusal_diagnostic": diag_quarantined,
     }
     print(json.dumps(out, indent=2))
-    assert res_pass["pass@1"] == 1.0 and res_pass["status"] == "PASS"
-    assert res_quarantined["pass@1"] == 0.0 and res_quarantined["quarantined"] is True
+    assert metric_pass == {"pass@1": 1.0}
+    assert metric_quarantined == {"pass@1": 0.0}
+    assert diag_pass["pass@1"] == 1.0 and diag_pass["status"] == "PASS"
+    assert diag_quarantined["pass@1"] == 0.0 and diag_quarantined["quarantined"] is True
     return 0
 
 

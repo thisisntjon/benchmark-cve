@@ -21,8 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run zero-dependency cve_middleware and oracle_grader tests
-        run: python -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py -v
+      - name: Run pure-stdlib core suite (middleware, oracle_grader, mutations, adapters)
+        run: python -B -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py -v
+      - name: Run pure-stdlib core suite under python -O
+        run: python -B -O -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py -v
 
   test-full-stats:
     runs-on: ubuntu-latest
@@ -33,8 +35,8 @@ jobs:
           python-version: "3.12"
       - name: Install package with optional stats extra
         run: python -m pip install -e ".[stats]"
-      - name: Run full test suite (middleware + oracle_grader + paired/clustered stats + 2PL IRT)
-        run: python -m unittest discover -s tests -v
+      - name: Run full test suite (core + paired/clustered stats + 2PL IRT)
+        run: python -B -m unittest discover -s tests -v
 
   test-wheel-install:
     strategy:
@@ -50,10 +52,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip build
           python -m build
-      - name: Verify installed wheel in clean venv outside source tree
+      - name: Verify installed wheel in clean venv outside source tree (zero namespace collision)
         shell: python
         run: |
-          import os, pathlib, shutil, subprocess, sys, tempfile, venv
+          import importlib.util, os, pathlib, shutil, subprocess, sys, tempfile, venv
           repo = pathlib.Path.cwd()
           wheels = sorted((repo / "dist").glob("*.whl"))
           assert len(wheels) == 1, f"Expected 1 wheel, found {wheels}"
@@ -64,16 +66,25 @@ jobs:
               vpy = vdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
               env = {k: v for k, v in os.environ.items() if k.upper() != "PYTHONPATH"}
               subprocess.run([str(vpy), "-m", "pip", "install", "--no-deps", str(wheels[0])], check=True, env=env, cwd=td)
-              shutil.copy(repo / "tests" / "test_cve_middleware.py", td_path / "test_cve_middleware.py")
-              shutil.copy(repo / "tests" / "test_oracle_grader.py", td_path / "test_oracle_grader.py")
-              subprocess.run(
-                  [str(vpy), "-c", "import cve_middleware, oracle_grader, pathlib; assert pathlib.Path(cve_middleware.__file__).resolve().is_relative_to(pathlib.Path(r'" + str(vdir) + "').resolve()); m = cve_middleware.load_manifest(); assert len(m['errata_rows_v1']) == 47; r = oracle_grader.grade_submission('print(42)\\n', ['\\n'], ['42\\n']); assert r.passed; print('ISOLATED WHEEL OK:', cve_middleware.__file__)"],
-                  check=True,
-                  env=env,
-                  cwd=td,
+              (td_path / "tests").mkdir()
+              for fname in ("test_cve_middleware.py", "test_oracle_grader.py", "test_grader_mutations.py", "test_adapters.py"):
+                  shutil.copy(repo / "tests" / fname, td_path / "tests" / fname)
+              shutil.copytree(repo / "examples", td_path / "examples")
+              check_code = (
+                  "import importlib.util, pathlib, ssr_benchmark_cve\n"
+                  "from ssr_benchmark_cve.cve_middleware import load_manifest\n"
+                  "from ssr_benchmark_cve.oracle_grader import grade_submission\n"
+                  f"if not pathlib.Path(ssr_benchmark_cve.__file__).resolve().is_relative_to(pathlib.Path({str(vdir)!r}).resolve()): raise SystemExit('outside venv')\n"
+                  "if importlib.util.find_spec('adapters') is not None: raise SystemExit('Top-level adapters/ collision detected')\n"
+                  "m = load_manifest()\n"
+                  "if len(m['errata_rows_v1']) != 47: raise SystemExit('unexpected manifest count')\n"
+                  "r = grade_submission('print(42)\\n', ['\\n'], ['42\\n'])\n"
+                  "if not r.passed: raise SystemExit('grader failed')\n"
+                  "print('ISOLATED WHEEL OK:', ssr_benchmark_cve.__file__)\n"
               )
+              subprocess.run([str(vpy), "-B", "-O", "-c", check_code], check=True, env=env, cwd=td)
               subprocess.run(
-                  [str(vpy), "-m", "unittest", "test_cve_middleware.py", "test_oracle_grader.py", "-v"],
+                  [str(vpy), "-B", "-O", "-m", "unittest", "discover", "-s", "tests", "-v"],
                   check=True,
                   env=env,
                   cwd=td,

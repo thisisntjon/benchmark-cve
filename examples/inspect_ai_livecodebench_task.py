@@ -7,20 +7,23 @@ In a live `inspect_ai` task file, wire the exact same primitives:
     from inspect_ai import Task, task
     from inspect_ai.dataset import MemoryDataset
     from inspect_ai.solver import generate
-    from adapters.inspect_ai import filter_and_patch_inspect_samples, make_inspect_oracle_scorer
+    from ssr_benchmark_cve.adapters.inspect_ai import filter_and_patch_inspect_samples, make_inspect_oracle_scorer
 """
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import inspect
 import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if importlib.util.find_spec("ssr_benchmark_cve") is None:
+    sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from adapters.inspect_ai import filter_and_patch_inspect_samples, make_inspect_oracle_scorer
+import ssr_benchmark_cve
+from ssr_benchmark_cve.adapters.inspect_ai import filter_and_patch_inspect_samples, make_inspect_oracle_scorer
 
 
 def main() -> int:
@@ -81,6 +84,7 @@ def main() -> int:
     score_spoof = asyncio.run(scorer(state_spoof, SimpleNamespace(text=s_float.target)))
 
     out = {
+        "package_file": str(Path(ssr_benchmark_cve.__file__).resolve()),
         "filter_report": report,
         "scorer_is_coroutine": inspect.iscoroutinefunction(scorer),
         "patched_1873_A_date": clean_samples[0].metadata["contest_date"],

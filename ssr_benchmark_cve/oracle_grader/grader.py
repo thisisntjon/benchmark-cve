@@ -14,12 +14,25 @@ import sys
 import time
 import traceback
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from types import ModuleType
 from typing import Any, Mapping, Sequence
 from unittest.mock import patch
 
-from oracle_grader.comparators import SpoofTypeError, compare_stdio_outputs, structural_equal
-from oracle_grader.sandbox_io import PatchedStdinWithBuffer, PatchedStdoutCapture
+from ssr_benchmark_cve.oracle_grader.comparators import SpoofTypeError, compare_stdio_outputs, structural_equal
+from ssr_benchmark_cve.oracle_grader.sandbox_io import PatchedStdinWithBuffer, PatchedStdoutCapture
+
+QUARANTINED_CRITICAL_SUBCATEGORIES = frozenset(
+    {
+        "interactive_offline_leak",
+        "wrong_gold_output",
+        "corrupted_test_input",
+        "constraint_violating_test",
+        "multiple_valid_answers",
+        "stripped_core_figure",
+        "pruned_weak_suite",
+    }
+)
 
 # Matches LiveCodeBench's pre-imported typing/stdlib prelude for call-based LeetCode tasks
 PRELUDE_IMPORTS = (
@@ -89,24 +102,56 @@ def _validate_test_cases(inputs: Any, outputs: Any) -> tuple[list[str], list[str
 
 
 def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
+    n_tests = 0
     try:
         int_digits = payload.get("int_max_str_digits", 0)
         if int_digits is not None:
             sys.set_int_max_str_digits(int(int_digits))
 
         code: str = payload["code"]
-        inputs: list[str] = payload["inputs"]
-        outputs: list[str] = payload["outputs"]
-        if not inputs or not outputs or len(inputs) != len(outputs):
-            out_q.put(
-                {
-                    "passed": False,
-                    "status": "INVALID_TEST_SET",
-                    "n_tests": 0,
-                    "error_message": f"Invalid worker test set: len(inputs)={len(inputs)}, len(outputs)={len(outputs)}",
-                }
-            )
-            return
+        io_file: str | None = payload.get("io_file")
+        if io_file is not None:
+            try:
+                raw_io = json.loads(Path(io_file).read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                out_q.put(
+                    {
+                        "passed": False,
+                        "status": "INVALID_TEST_SET",
+                        "n_tests": 0,
+                        "error_message": f"Failed to load io_file JSON: {type(exc).__name__}: {exc}",
+                    }
+                )
+                return
+            if not isinstance(raw_io, dict):
+                out_q.put(
+                    {
+                        "passed": False,
+                        "status": "INVALID_TEST_SET",
+                        "n_tests": 0,
+                        "error_message": "io_file JSON root must be an object with 'inputs' and 'outputs'",
+                    }
+                )
+                return
+            validated = _validate_test_cases(raw_io.get("inputs"), raw_io.get("outputs"))
+            if isinstance(validated, GradeResult):
+                out_q.put(validated.to_dict())
+                return
+            inputs, outputs = validated
+        else:
+            inputs = payload["inputs"]
+            outputs = payload["outputs"]
+            if not inputs or not outputs or len(inputs) != len(outputs):
+                out_q.put(
+                    {
+                        "passed": False,
+                        "status": "INVALID_TEST_SET",
+                        "n_tests": 0,
+                        "error_message": f"Invalid worker test set: len(inputs)={len(inputs)}, len(outputs)={len(outputs)}",
+                    }
+                )
+                return
+        n_tests = len(inputs)
         fn_name: str | None = payload["fn_name"]
         float_tol: float | None = payload.get("float_tol")
         case_insensitive: bool = bool(payload.get("case_insensitive", False))
@@ -199,7 +244,7 @@ def _worker_exec(payload: dict[str, Any], out_q: multiprocessing.Queue) -> None:
             {
                 "passed": False,
                 "status": "RUNTIME_ERROR",
-                "n_tests": len(payload.get("inputs", [])),
+                "n_tests": n_tests,
                 "error_message": f"{type(exc).__name__}: {exc}\n{traceback.format_exc()[-300:]}",
             }
         )
@@ -209,17 +254,20 @@ def _check_quarantine(question_id: str | None, manifest: Mapping[str, Any] | Non
     if not question_id or not manifest:
         return None
     qid_str = str(question_id)
+    fp_ids = {
+        str(fp.get("qid"))
+        for fp in manifest.get("errata_false_positives", [])
+        if isinstance(fp, Mapping) and fp.get("qid") is not None
+    }
+    if qid_str in fp_ids:
+        return None
     for item in manifest.get("items", []):
         if str(item.get("qid")) != qid_str:
             continue
         for defect in item.get("defects") or []:
-            if defect.get("severity") == "Critical" and defect.get("subcategory") in (
-                "interactive_offline_leak",
-                "wrong_gold_output",
-                "corrupted_test_input",
-                "constraint_violating_test",
-                "multiple_valid_answers",
-                "stripped_core_figure",
+            if (
+                defect.get("severity") == "Critical"
+                and defect.get("subcategory") in QUARANTINED_CRITICAL_SUBCATEGORIES
             ):
                 return f"Quarantined Critical defect ({defect['subcategory']}): grading refused to prevent invalid pass/fail"
     return None
@@ -227,9 +275,10 @@ def _check_quarantine(question_id: str | None, manifest: Mapping[str, Any] | Non
 
 def grade_submission(
     code: str,
-    inputs: Sequence[str],
-    outputs: Sequence[str],
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
     *,
+    io_file: str | Path | None = None,
     fn_name: str | None = None,
     timeout: float = 10.0,
     float_tol: float | None = None,
@@ -240,9 +289,11 @@ def grade_submission(
 ) -> GradeResult:
     """Grade a Python submission in a spawned worker process with patched I/O, globals, and comparators.
 
-    Fails closed with `INVALID_TEST_SET` (n_tests=0, no worker launch) if `inputs` or `outputs`
-    are missing, empty, unequal in length, or contain non-string values. Note: process/timeout
-    isolation only, not an OS filesystem/network security sandbox.
+    Pass either inline `(inputs, outputs)` sequences OR a UTF-8 JSON `io_file` path containing
+    `{"inputs": [...], "outputs": [...]}` (loaded inside the worker to avoid multi-MB spawn IPC
+    pickling on Windows). Fails closed with `INVALID_TEST_SET` (`n_tests=0`) if test cases are
+    missing, conflicting, malformed, empty, unequal in length, or contain non-string values.
+    Note: process/timeout isolation only, not an OS filesystem/network security sandbox.
     """
     q_reason = _check_quarantine(question_id, manifest)
     if q_reason is not None:
@@ -255,22 +306,49 @@ def grade_submission(
             quarantine_reason=q_reason,
         )
 
-    validated = _validate_test_cases(inputs, outputs)
-    if isinstance(validated, GradeResult):
-        return validated
-    in_list, out_list = validated
-
-    ctx = multiprocessing.get_context("spawn")
-    q: multiprocessing.Queue = ctx.Queue()
-    payload = {
+    payload: dict[str, Any] = {
         "code": code,
-        "inputs": in_list,
-        "outputs": out_list,
         "fn_name": fn_name,
         "float_tol": float_tol,
         "case_insensitive": case_insensitive,
         "int_max_str_digits": int_max_str_digits,
     }
+    known_n_tests = 0
+    if io_file is not None:
+        if inputs is not None or outputs is not None:
+            return GradeResult(
+                passed=False,
+                status="INVALID_TEST_SET",
+                n_tests=0,
+                error_message="Cannot supply both io_file and inline inputs/outputs (fail-closed)",
+            )
+        if not isinstance(io_file, (str, Path)) or not str(io_file).strip():
+            return GradeResult(
+                passed=False,
+                status="INVALID_TEST_SET",
+                n_tests=0,
+                error_message="io_file must be a non-empty file path",
+            )
+        io_path = Path(io_file)
+        if not io_path.is_file() or io_path.stat().st_size == 0:
+            return GradeResult(
+                passed=False,
+                status="INVALID_TEST_SET",
+                n_tests=0,
+                error_message=f"io_file missing or empty (fail-closed): {io_path.name}",
+            )
+        payload["io_file"] = str(io_path)
+    else:
+        validated = _validate_test_cases(inputs, outputs)
+        if isinstance(validated, GradeResult):
+            return validated
+        in_list, out_list = validated
+        known_n_tests = len(in_list)
+        payload["inputs"] = in_list
+        payload["outputs"] = out_list
+
+    ctx = multiprocessing.get_context("spawn")
+    q: multiprocessing.Queue = ctx.Queue()
     t0 = time.perf_counter()
     proc = ctx.Process(target=_worker_exec, args=(payload, q))
     proc.start()
@@ -283,7 +361,7 @@ def grade_submission(
         return GradeResult(
             passed=False,
             status="TIMEOUT",
-            n_tests=len(in_list),
+            n_tests=known_n_tests,
             error_message=f"Time Limit Exceeded ({timeout}s)",
             elapsed_seconds=elapsed,
         )
@@ -293,7 +371,7 @@ def grade_submission(
         return GradeResult(
             passed=False,
             status="RUNTIME_ERROR",
-            n_tests=len(in_list),
+            n_tests=known_n_tests,
             error_message=f"Worker exited with code {proc.exitcode} without returning a result",
             elapsed_seconds=elapsed,
         )

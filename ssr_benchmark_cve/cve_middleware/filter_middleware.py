@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 _PACKAGED_MANIFEST = Path(__file__).resolve().parent / "data" / "livecodebench-audit-2026.json"
-_REPO_MANIFEST = Path(__file__).resolve().parent.parent / "manifests" / "livecodebench-audit-2026.json"
+_REPO_MANIFEST = Path(__file__).resolve().parent.parent.parent / "manifests" / "livecodebench-audit-2026.json"
 DEFAULT_MANIFEST = _PACKAGED_MANIFEST if _PACKAGED_MANIFEST.exists() else _REPO_MANIFEST
 
 ERRATA_V1_REQUIRED_KEYS = frozenset(
@@ -110,18 +110,34 @@ def quarantine_ids(
 
 
 def _extract_id(sample: Any, id_key: str) -> str:
-    if isinstance(sample, dict):
-        if id_key in sample:
-            return str(sample[id_key])
-        if "qid" in sample:
-            return str(sample["qid"])
-        if "id" in sample:
-            return str(sample["id"])
-        raise KeyError(f"Sample dict missing '{id_key}'/'qid'/'id'")
+    if isinstance(sample, Mapping):
+        for key in (id_key, "question_id", "qid", "id"):
+            val = sample.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+        meta = sample.get("metadata")
+        if isinstance(meta, Mapping):
+            for key in ("question_id", "qid", "id"):
+                val = meta.get(key)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()
+        raise KeyError(f"Sample mapping missing '{id_key}'/'question_id'/'qid'/'id'")
+    meta = getattr(sample, "metadata", None)
+    if id_key == "id" and isinstance(meta, Mapping):
+        for key in ("question_id", "qid"):
+            val = meta.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
     for attr in (id_key, "id", "question_id", "qid"):
-        if hasattr(sample, attr) and getattr(sample, attr) is not None:
-            return str(getattr(sample, attr))
-    raise AttributeError(f"Sample object has no '{id_key}'/'id'/'question_id' attribute")
+        val = getattr(sample, attr, None)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+    if isinstance(meta, Mapping):
+        for key in ("question_id", "qid", "id"):
+            val = meta.get(key)
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+    raise AttributeError(f"Sample object has no '{id_key}'/'id'/'question_id'/'qid' attribute")
 
 
 def apply_date_patches(

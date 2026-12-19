@@ -1,10 +1,16 @@
 """Offline zero-dependency unit tests for standalone MIT oracle_grader."""
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
 from decimal import Decimal
+from pathlib import Path
+from unittest.mock import patch
 
-from oracle_grader import (
+from ssr_benchmark_cve.cve_middleware import DEFAULT_MANIFEST, load_manifest, quarantine_ids
+from ssr_benchmark_cve.oracle_grader import (
+    QUARANTINED_CRITICAL_SUBCATEGORIES,
     PatchedBuffer,
     PatchedStdinWithBuffer,
     SpoofTypeError,
@@ -13,6 +19,7 @@ from oracle_grader import (
     grade_submission,
     structural_equal,
 )
+from ssr_benchmark_cve.oracle_grader.grader import _check_quarantine
 
 
 class TestOracleGrader(unittest.TestCase):
@@ -120,6 +127,109 @@ class TestOracleGrader(unittest.TestCase):
         res_tle = grade_submission("while True: pass\n", ["1"], ["1"], timeout=1.0)
         self.assertFalse(res_tle.passed)
         self.assertEqual(res_tle.status, "TIMEOUT")
+
+    def test_quarantine_parity_covers_all_34_unfixable_critical_and_pruned_weak_suite(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        repairable = {"float_no_tolerance", "py311_int_str_digit_cap"}
+        all_crit = quarantine_ids(manifest, severities=("Critical",))
+        unfixable = {
+            str(it["qid"])
+            for it in manifest["items"]
+            if any(
+                d["severity"] == "Critical" and d["subcategory"] not in repairable
+                for d in (it.get("defects") or [])
+            )
+        }
+        repairable_only = {
+            str(it["qid"])
+            for it in manifest["items"]
+            if any(d["severity"] == "Critical" and d["subcategory"] in repairable for d in (it.get("defects") or []))
+        } - unfixable
+
+        self.assertEqual(len(all_crit), 47)
+        self.assertEqual(len(unfixable), 34)
+        self.assertEqual(len(repairable_only), 13)
+        self.assertEqual(unfixable | repairable_only, all_crit)
+        self.assertIn("pruned_weak_suite", QUARANTINED_CRITICAL_SUBCATEGORIES)
+        self.assertIn("1883_B", unfixable)
+        self.assertIn("arc188_b", unfixable)
+
+        for qid in sorted(unfixable):
+            self.assertIsNotNone(_check_quarantine(qid, manifest), f"Expected quarantine refusal for {qid}")
+        for qid in sorted(repairable_only):
+            self.assertIsNone(_check_quarantine(qid, manifest), f"Repairable item {qid} must not be quarantined")
+
+        # False positive exemption matches cve_middleware.quarantine_ids
+        fp_manifest = {
+            "items": [
+                {"qid": "abc327_b", "defects": [{"severity": "Critical", "subcategory": "multiple_valid_answers"}]}
+            ],
+            "errata_false_positives": [{"qid": "abc327_b"}],
+        }
+        self.assertIsNone(_check_quarantine("abc327_b", fp_manifest))
+
+    def test_grade_submission_io_file_stdio_and_call_based_without_ipc_pickling(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            stdio_path = Path(tmp) / "stdio_suite.json"
+            stdio_path.write_text(
+                json.dumps({"inputs": ["12\n30\n", "4\n5\n"], "outputs": ["42\n", "9\n"]}),
+                encoding="utf-8",
+            )
+            call_path = Path(tmp) / "call_suite.json"
+            call_path.write_text(
+                json.dumps({"inputs": ["2", "5"], "outputs": ["4", "25"]}),
+                encoding="utf-8",
+            )
+
+            # Verify payload passed to spawned Process omits inline inputs/outputs arrays
+            seen_payloads: list[dict] = []
+            real_get_context = __import__("multiprocessing").get_context
+
+            def spy_get_context(method: str):
+                ctx = real_get_context(method)
+                real_process = ctx.Process
+
+                def wrapped_process(*args, **kwargs):
+                    p_args = kwargs.get("args", ())
+                    if p_args and isinstance(p_args[0], dict):
+                        seen_payloads.append(dict(p_args[0]))
+                    return real_process(*args, **kwargs)
+
+                ctx.Process = wrapped_process  # type: ignore[method-assign]
+                return ctx
+
+            with patch("ssr_benchmark_cve.oracle_grader.grader.multiprocessing.get_context", side_effect=spy_get_context):
+                r_stdio = grade_submission(
+                    "import sys\na = int(sys.stdin.readline()); b = int(sys.stdin.readline()); print(a + b)\n",
+                    io_file=stdio_path,
+                    timeout=5.0,
+                )
+            self.assertTrue(r_stdio.passed, r_stdio.error_message)
+            self.assertEqual(r_stdio.status, "PASS")
+            self.assertEqual(r_stdio.n_tests, 2)
+            self.assertEqual(len(seen_payloads), 1)
+            self.assertEqual(seen_payloads[0]["io_file"], str(stdio_path))
+            self.assertNotIn("inputs", seen_payloads[0])
+            self.assertNotIn("outputs", seen_payloads[0])
+
+            r_call = grade_submission(
+                "class Solution:\n    def sq(self, x: int) -> int:\n        return x * x\n",
+                io_file=call_path,
+                fn_name="sq",
+                timeout=5.0,
+            )
+            self.assertTrue(r_call.passed, r_call.error_message)
+            self.assertEqual(r_call.n_tests, 2)
+
+            r_wa = grade_submission(
+                "class Solution:\n    def sq(self, x: int) -> int:\n        return x + 1\n",
+                io_file=call_path,
+                fn_name="sq",
+                timeout=5.0,
+            )
+            self.assertFalse(r_wa.passed)
+            self.assertEqual(r_wa.status, "WRONG_ANSWER")
+            self.assertEqual(r_wa.failed_idx, 0)
 
 
 if __name__ == "__main__":
