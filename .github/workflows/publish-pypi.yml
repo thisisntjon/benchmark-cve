@@ -23,9 +23,10 @@ jobs:
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
-          import os, re, subprocess, tomllib
+          import os, re, subprocess, sys, tomllib
           from pathlib import Path
 
+          sys.path.insert(0, str(Path.cwd()))
           tag = os.environ["TAG_NAME"]
           if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
               raise SystemExit(f"Refusing non-stable tag: {tag!r}")
