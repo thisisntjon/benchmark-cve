@@ -98,6 +98,9 @@ Starting in `v0.4.0`, all subpackages live under the single collision-free top-l
 ## Links & Offline Verification
 
 - Interactive Frontier Forensics & Grader Lab: https://simoneresearch.com/errata/frontier/
+- Frontier `EEE_datastore` Study Receipts (`181,474` judgments, `$0` API, canary-safe): [`studies/frontier-eee-2026-12/`](studies/frontier-eee-2026-12/README.md) (`python -O -I studies/frontier-eee-2026-12/verify_frontier_study.py`)
+- Upstream `Every Eval Ever` Governance RFC: https://github.com/evaleval/every_eval_ever/issues/411
+- Verify or dispute an erratum: [`DISPUTED.md`](DISPUTED.md)
 - LiveCodeBench Audit Exhibit: https://simoneresearch.com/errata/livecodebench/
 - Canonical manifest: `manifests/livecodebench-audit-2026.json` (`errata-row.v1` + 19 defect advisories + 28-model stats)
 

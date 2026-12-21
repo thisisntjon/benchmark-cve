@@ -1,0 +1,42 @@
+name: Verify or Dispute an Erratum
+description: Confirm, downgrade, or overturn a single benchmark erratum or grader finding with primary-source or programmatic proof (no protected GPQA/BrowseComp verbatim text).
+labels: ["external-review"]
+body:
+  - type: input
+    id: erratum_id
+    attributes:
+      label: Erratum ID, Item ID, or Hash Prefix
+      placeholder: "e.g., SSR-2026-MMLUPRO-11505, LCB abc355_e, or sha256:090f76b92c72"
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Independent Verdict
+      options:
+        - Confirm (defect stands as documented)
+        - Downgrade to Borderline / Minor
+        - Overturn to Valid (false positive — official gold or grader stands)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary-Source Citation or Deterministic Reproducer
+      description: Cite textbook, DOI, upstream commit, or runnable Python snippet. NEVER paste verbatim GPQA or BrowseComp prompts or answer strings.
+    validations:
+      required: true
+  - type: input
+    id: domain_background
+    attributes:
+      label: Reviewer Domain Background (optional)
+      placeholder: "e.g., Physics PhD, EE practitioner, ML eval engineer"
+    validations:
+      required: false
+  - type: checkboxes
+    id: canary_attest
+    attributes:
+      label: Canary Safety Attestation
+      options:
+        - label: I confirm this submission contains zero verbatim protected benchmark prompts or answer strings (GPQA / BrowseComp).
+          required: true
