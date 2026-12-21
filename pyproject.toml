@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssr-benchmark-cve"
-version = "0.4.1"
+version = "0.4.2"
 description = "Zero-dependency Benchmark-CVE & errata-row.v1 filter middleware, standalone MIT oracle_grader repair module, Inspect AI & lm-evaluation-harness adapters, plus paired/clustered evaluation statistics and 2PL IRT broken-item radar."
 readme = "README.md"
 license = { text = "MIT" }
@@ -14,6 +14,11 @@ dependencies = []
 
 [project.optional-dependencies]
 stats = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.urls]
+Homepage = "https://simoneresearch.com/errata/"
+Repository = "https://github.com/thisisntjon/benchmark-cve"
+Issues = "https://github.com/thisisntjon/benchmark-cve/issues"
 
 [tool.setuptools.packages.find]
 include = ["ssr_benchmark_cve*"]

@@ -21,10 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run pure-stdlib core suite (middleware, oracle_grader, mutations, adapters)
-        run: python -B -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py -v
+      - name: Run pure-stdlib core suite (middleware, oracle_grader, mutations, adapters, study verifier)
+        run: python -B -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py tests/test_verify_study.py -v
       - name: Run pure-stdlib core suite under python -O
-        run: python -B -O -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py -v
+        run: python -B -O -m unittest tests/test_cve_middleware.py tests/test_oracle_grader.py tests/test_grader_mutations.py tests/test_adapters.py tests/test_verify_study.py -v
 
   test-full-stats:
     runs-on: ubuntu-latest
