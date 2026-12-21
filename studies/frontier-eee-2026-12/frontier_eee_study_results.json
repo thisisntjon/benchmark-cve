@@ -1,0 +1,4548 @@
+{
+  "schema": "ssr-frontier-eee-study-v1",
+  "generated_utc": "2026-12-19T04:17:55Z",
+  "ssr_benchmark_cve_version": "0.4.0",
+  "canary_guarantee": "zero prompt, option, answer-text, or chain-of-thought fields persisted; GPQA items are SHA-256 hash-keyed only",
+  "gpqa_diamond_69_models": {
+    "benchmark": "gpqa-diamond",
+    "source_dataset": "evaleval/EEE_datastore",
+    "source_commit_sha": "f3886fdaf954b581475c80254cd6fbf396f85e4f",
+    "source_license": "MIT",
+    "canary_policy": "hash_keyed_no_verbatim",
+    "n_files_discovered": 69,
+    "skipped_duplicate_runs": [
+      "data/gpqa-diamond/deepseek/deepseek-v4-flash-fp8/204612b4-e12e-43e0-b450-1acdda709018_samples.jsonl",
+      "data/gpqa-diamond/openai/gpt-oss-120b/5d3e8832-c770-4796-957b-dfaefbd3bb2a_samples.jsonl",
+      "data/gpqa-diamond/openai/gpt-oss-20b/64b43d43-0383-4dff-81d8-db20d248cce2_samples.jsonl"
+    ],
+    "n_models_matrix": 66,
+    "n_items_matrix": 198,
+    "total_model_item_judgments": 13068,
+    "top_quartile_models": [
+      "openai/gpt-5-5",
+      "google/gemini-3-1-pro-preview",
+      "qwen/qwen3-6-plus",
+      "deepseek/deepseek-v3-2-speciale",
+      "zai-org/glm-4-7-fp8",
+      "moonshot/kimi-k2-5",
+      "deepseek/deepseek-v4-flash-fp8",
+      "minimax/minimax-m2-5",
+      "qwen/qwen3-5-35b-a3b",
+      "qwen/qwen3-5-397b-a17b",
+      "google/gemma-4-31b-it",
+      "zai-org/glm-5-fp8",
+      "anthropic/claude-opus-4-6",
+      "qwen/qwen3-5-122b-a10b",
+      "moonshot/kimi-k2-6",
+      "moonshot/kimi-k2-thinking"
+    ],
+    "bottom_quartile_models": [
+      "qwen/qwen3-5-2b",
+      "google/gemma-4-e2b-it",
+      "google/gemma-3-27b-it",
+      "google/gemma-2-27b-it",
+      "google/gemma-2-9b-it",
+      "google/gemma-3-4b-it",
+      "cohere/c4ai-command-r-plus-08-2024",
+      "google/gemma-3-12b-it",
+      "cohere/tiny-aya-global",
+      "cohere/c4ai-command-r-08-2024",
+      "cohere/c4ai-command-r7b-12-2024",
+      "meta/meta-llama-3-1-8b-instruct",
+      "google/gemma-3-1b-it",
+      "google/gemma-2-2b-it",
+      "qwen/qwen3-5-0-8b",
+      "meta/llama-3-2-1b-instruct"
+    ],
+    "irt_converged": true,
+    "irt_summary": {
+      "median_alpha": 2.8076,
+      "min_alpha": -3.5362,
+      "max_alpha": 12.0,
+      "n_negative_alpha": 10,
+      "n_negative_item_rest_r": 12,
+      "n_top_quartile_worse_than_bottom_quartile": 7,
+      "n_flat_or_inverted_alpha_lt_0_25": 17
+    },
+    "top_25_lowest_alpha_items": [
+      {
+        "item_hash": "sha256:090f76b92c727305ae2384c2ca1b98e8f874710bbb5d5a8471e6aafeaee77470",
+        "domain": "Biology",
+        "pass_rate_all": 16.67,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": -56.25,
+        "irt_alpha": -3.5362,
+        "irt_beta": -1.1543,
+        "item_rest_r": -0.6051
+      },
+      {
+        "item_hash": "sha256:b62d19cdcc9bb9afb60c3a8617c8d0dcace5ee243c45a233884a7a505b6dfd86",
+        "domain": "Physics",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -43.75,
+        "irt_alpha": -1.6897,
+        "irt_beta": -1.0525,
+        "item_rest_r": -0.4174
+      },
+      {
+        "item_hash": "sha256:3b4db5bc8511c808ffefbc606480f581ac7f9e801dcd5c47be95f35af984dde4",
+        "domain": "Chemistry",
+        "pass_rate_all": 10.61,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": -12.5,
+        "irt_alpha": -0.9222,
+        "irt_beta": -2.6222,
+        "item_rest_r": -0.225
+      },
+      {
+        "item_hash": "sha256:774cc2294da602ec0f8a8adafb891f80b79e3201ba46b0490b7369a6538d8a12",
+        "domain": "Chemistry",
+        "pass_rate_all": 27.27,
+        "pass_rate_top_quartile": 12.5,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -31.25,
+        "irt_alpha": -0.4934,
+        "irt_beta": -2.0954,
+        "item_rest_r": -0.1779
+      },
+      {
+        "item_hash": "sha256:d75e9deee22a2e26621a79d7ceb2c6789c6174f64096ede750844dd1c5888a34",
+        "domain": "Biology",
+        "pass_rate_all": 1.52,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 0.0,
+        "irt_alpha": -0.4548,
+        "irt_beta": -8.0,
+        "item_rest_r": 0.0211
+      },
+      {
+        "item_hash": "sha256:a94c5f10f90291947b282e6a53eba406b6432298a5258a9ddda99c99385631af",
+        "domain": "Chemistry",
+        "pass_rate_all": 7.58,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": -6.25,
+        "irt_alpha": -0.436,
+        "irt_beta": -5.8612,
+        "item_rest_r": -0.1224
+      },
+      {
+        "item_hash": "sha256:8c99417884578e42b0ac7a6931952ae1ecd32e2774158f95513204a1111b86a9",
+        "domain": "Chemistry",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 25.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -18.75,
+        "irt_alpha": -0.3993,
+        "irt_beta": -2.1615,
+        "item_rest_r": -0.2107
+      },
+      {
+        "item_hash": "sha256:9a5a427fca8424009249bba5126b81739bee54738210ba3eaa8b1f9bea0fc031",
+        "domain": "Chemistry",
+        "pass_rate_all": 10.61,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": -6.25,
+        "irt_alpha": -0.3318,
+        "irt_beta": -6.5074,
+        "item_rest_r": -0.0801
+      },
+      {
+        "item_hash": "sha256:ba059fb3b9e27fe9554509ccda13a42ced0519ba30381fb75b6de5174ce1e3ee",
+        "domain": "Chemistry",
+        "pass_rate_all": 36.36,
+        "pass_rate_top_quartile": 37.5,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 0.0,
+        "irt_alpha": -0.0914,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0605
+      },
+      {
+        "item_hash": "sha256:9d8eb4e311d3cbb0ac6d695b2c802bca93b33178398beaa5ef44e40aa25eb016",
+        "domain": "Chemistry",
+        "pass_rate_all": 37.88,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": -0.0733,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0302
+      },
+      {
+        "item_hash": "sha256:0bb85dafd1a3544e318795a636cc8a8c75286bf3eb1133bc0cff9a9b92e1c8f7",
+        "domain": "Chemistry",
+        "pass_rate_all": 48.48,
+        "pass_rate_top_quartile": 68.75,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.007,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0917
+      },
+      {
+        "item_hash": "sha256:2e9034c830175e53948f25189d03c23f510c9b08bcebb37ebc15a894d0b5d623",
+        "domain": "Biology",
+        "pass_rate_all": 31.82,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.0309,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0534
+      },
+      {
+        "item_hash": "sha256:d2fa4251034fed0f53767900f6b03db60321ebdf0e74731f023e1dacf6ffc69a",
+        "domain": "Biology",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 81.25,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.0856,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0185
+      },
+      {
+        "item_hash": "sha256:a156edef35c499a88738f5fc8f4f185742108b7279667f8058f21ff8f75b2774",
+        "domain": "Physics",
+        "pass_rate_all": 3.03,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.1357,
+        "irt_beta": 8.0,
+        "item_rest_r": 0.0466
+      },
+      {
+        "item_hash": "sha256:78fee4cb0c9c8adf38e92631c017efc427ccb3a2294c057fd3527411a5b0891d",
+        "domain": "Biology",
+        "pass_rate_all": 25.76,
+        "pass_rate_top_quartile": 31.25,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.1468,
+        "irt_beta": 7.2158,
+        "item_rest_r": 0.1168
+      },
+      {
+        "item_hash": "sha256:edbd3b08771134e6c54a35ae9b05dfade0b38cc7e81edf1b50c4bc34abc08ae3",
+        "domain": "Biology",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 25.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.2062,
+        "irt_beta": 5.5519,
+        "item_rest_r": 0.0847
+      },
+      {
+        "item_hash": "sha256:ea0049f68096eff10c37537f34af8079706c7a6422ec0c120cbc05698cf25714",
+        "domain": "Chemistry",
+        "pass_rate_all": 65.15,
+        "pass_rate_top_quartile": 81.25,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.2256,
+        "irt_beta": -2.8025,
+        "item_rest_r": 0.0804
+      },
+      {
+        "item_hash": "sha256:251441dc92319e6e6301c35377ea3b94c5e122d0e6d311198d94e81c3387cf33",
+        "domain": "Chemistry",
+        "pass_rate_all": 39.39,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.2905,
+        "irt_beta": 1.5038,
+        "item_rest_r": 0.1173
+      },
+      {
+        "item_hash": "sha256:34f5d495e1ef68230caa41d0795e79fe909d1cdeb37c731a1505e81bde0e9ce6",
+        "domain": "Chemistry",
+        "pass_rate_all": 53.03,
+        "pass_rate_top_quartile": 62.5,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.3543,
+        "irt_beta": -0.358,
+        "item_rest_r": 0.2596
+      },
+      {
+        "item_hash": "sha256:c3b124c135cb38f0624a9234b0338cdf29f61bcbb9ddbc47a636ec75beb165ab",
+        "domain": "Chemistry",
+        "pass_rate_all": 27.27,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.3695,
+        "irt_beta": 2.7215,
+        "item_rest_r": 0.0884
+      },
+      {
+        "item_hash": "sha256:5cb4e895414d8541790b7ebf04c6617379abfc1dd25c88384c65074d44276596",
+        "domain": "Chemistry",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 37.5,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.399,
+        "irt_beta": 2.94,
+        "item_rest_r": 0.0699
+      },
+      {
+        "item_hash": "sha256:692e655e8d64bd000165dd4bb08d72328c4558a38bfc87a6f574270d2b15d06f",
+        "domain": "Biology",
+        "pass_rate_all": 28.79,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.4201,
+        "irt_beta": 2.2296,
+        "item_rest_r": 0.1328
+      },
+      {
+        "item_hash": "sha256:575a3ab1b24777fecc40e2f539ac63d70f54b6f50b6567404e1a3df31533d366",
+        "domain": "Chemistry",
+        "pass_rate_all": 28.79,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.4829,
+        "irt_beta": 1.9622,
+        "item_rest_r": 0.1797
+      },
+      {
+        "item_hash": "sha256:176ca4b46cc1b64fa40c6a686dadfe7f8d1c7823c35238c04e83a2b21fab7f33",
+        "domain": "Physics",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.4868,
+        "irt_beta": 1.7916,
+        "item_rest_r": 0.2169
+      },
+      {
+        "item_hash": "sha256:4e0d159bd420f727b0e9c344633f686b547f23db53670c78bd14e9c27d1c2566",
+        "domain": "Chemistry",
+        "pass_rate_all": 62.12,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.4903,
+        "irt_beta": -1.0716,
+        "item_rest_r": 0.2333
+      }
+    ],
+    "top_10_models": [
+      {
+        "rank": 1,
+        "model_key": "openai/gpt-5-5",
+        "raw_accuracy_pct": 92.93,
+        "n_correct": 184,
+        "n_items": 198,
+        "irt_theta": 2.4388
+      },
+      {
+        "rank": 2,
+        "model_key": "google/gemini-3-1-pro-preview",
+        "raw_accuracy_pct": 90.91,
+        "n_correct": 180,
+        "n_items": 198,
+        "irt_theta": 1.399
+      },
+      {
+        "rank": 3,
+        "model_key": "qwen/qwen3-6-plus",
+        "raw_accuracy_pct": 90.4,
+        "n_correct": 179,
+        "n_items": 198,
+        "irt_theta": 1.676
+      },
+      {
+        "rank": 4,
+        "model_key": "deepseek/deepseek-v3-2-speciale",
+        "raw_accuracy_pct": 87.88,
+        "n_correct": 174,
+        "n_items": 198,
+        "irt_theta": 1.3341
+      },
+      {
+        "rank": 5,
+        "model_key": "zai-org/glm-4-7-fp8",
+        "raw_accuracy_pct": 87.88,
+        "n_correct": 174,
+        "n_items": 198,
+        "irt_theta": 1.7709
+      },
+      {
+        "rank": 6,
+        "model_key": "moonshot/kimi-k2-5",
+        "raw_accuracy_pct": 87.37,
+        "n_correct": 173,
+        "n_items": 198,
+        "irt_theta": 1.641
+      },
+      {
+        "rank": 7,
+        "model_key": "deepseek/deepseek-v4-flash-fp8",
+        "raw_accuracy_pct": 87.37,
+        "n_correct": 173,
+        "n_items": 198,
+        "irt_theta": 1.3183
+      },
+      {
+        "rank": 8,
+        "model_key": "minimax/minimax-m2-5",
+        "raw_accuracy_pct": 85.86,
+        "n_correct": 170,
+        "n_items": 198,
+        "irt_theta": 1.2993
+      },
+      {
+        "rank": 9,
+        "model_key": "qwen/qwen3-5-35b-a3b",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 0.8623
+      },
+      {
+        "rank": 10,
+        "model_key": "qwen/qwen3-5-397b-a17b",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 1.2969
+      }
+    ],
+    "bottom_5_models": [
+      {
+        "rank": 62,
+        "model_key": "meta/meta-llama-3-1-8b-instruct",
+        "raw_accuracy_pct": 24.75,
+        "n_correct": 49,
+        "n_items": 198,
+        "irt_theta": -1.301
+      },
+      {
+        "rank": 63,
+        "model_key": "google/gemma-3-1b-it",
+        "raw_accuracy_pct": 24.75,
+        "n_correct": 49,
+        "n_items": 198,
+        "irt_theta": -1.3882
+      },
+      {
+        "rank": 64,
+        "model_key": "google/gemma-2-2b-it",
+        "raw_accuracy_pct": 23.74,
+        "n_correct": 47,
+        "n_items": 198,
+        "irt_theta": -1.2882
+      },
+      {
+        "rank": 65,
+        "model_key": "qwen/qwen3-5-0-8b",
+        "raw_accuracy_pct": 21.72,
+        "n_correct": 43,
+        "n_items": 198,
+        "irt_theta": -1.2941
+      },
+      {
+        "rank": 66,
+        "model_key": "meta/llama-3-2-1b-instruct",
+        "raw_accuracy_pct": 18.69,
+        "n_correct": 37,
+        "n_items": 198,
+        "irt_theta": -1.4057
+      }
+    ],
+    "all_items": [
+      {
+        "item_hash": "sha256:090f76b92c727305ae2384c2ca1b98e8f874710bbb5d5a8471e6aafeaee77470",
+        "domain": "Biology",
+        "pass_rate_all": 16.67,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": -56.25,
+        "irt_alpha": -3.5362,
+        "irt_beta": -1.1543,
+        "item_rest_r": -0.6051
+      },
+      {
+        "item_hash": "sha256:b62d19cdcc9bb9afb60c3a8617c8d0dcace5ee243c45a233884a7a505b6dfd86",
+        "domain": "Physics",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -43.75,
+        "irt_alpha": -1.6897,
+        "irt_beta": -1.0525,
+        "item_rest_r": -0.4174
+      },
+      {
+        "item_hash": "sha256:3b4db5bc8511c808ffefbc606480f581ac7f9e801dcd5c47be95f35af984dde4",
+        "domain": "Chemistry",
+        "pass_rate_all": 10.61,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": -12.5,
+        "irt_alpha": -0.9222,
+        "irt_beta": -2.6222,
+        "item_rest_r": -0.225
+      },
+      {
+        "item_hash": "sha256:774cc2294da602ec0f8a8adafb891f80b79e3201ba46b0490b7369a6538d8a12",
+        "domain": "Chemistry",
+        "pass_rate_all": 27.27,
+        "pass_rate_top_quartile": 12.5,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -31.25,
+        "irt_alpha": -0.4934,
+        "irt_beta": -2.0954,
+        "item_rest_r": -0.1779
+      },
+      {
+        "item_hash": "sha256:d75e9deee22a2e26621a79d7ceb2c6789c6174f64096ede750844dd1c5888a34",
+        "domain": "Biology",
+        "pass_rate_all": 1.52,
+        "pass_rate_top_quartile": 0.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 0.0,
+        "irt_alpha": -0.4548,
+        "irt_beta": -8.0,
+        "item_rest_r": 0.0211
+      },
+      {
+        "item_hash": "sha256:a94c5f10f90291947b282e6a53eba406b6432298a5258a9ddda99c99385631af",
+        "domain": "Chemistry",
+        "pass_rate_all": 7.58,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": -6.25,
+        "irt_alpha": -0.436,
+        "irt_beta": -5.8612,
+        "item_rest_r": -0.1224
+      },
+      {
+        "item_hash": "sha256:8c99417884578e42b0ac7a6931952ae1ecd32e2774158f95513204a1111b86a9",
+        "domain": "Chemistry",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 25.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": -18.75,
+        "irt_alpha": -0.3993,
+        "irt_beta": -2.1615,
+        "item_rest_r": -0.2107
+      },
+      {
+        "item_hash": "sha256:9a5a427fca8424009249bba5126b81739bee54738210ba3eaa8b1f9bea0fc031",
+        "domain": "Chemistry",
+        "pass_rate_all": 10.61,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": -6.25,
+        "irt_alpha": -0.3318,
+        "irt_beta": -6.5074,
+        "item_rest_r": -0.0801
+      },
+      {
+        "item_hash": "sha256:ba059fb3b9e27fe9554509ccda13a42ced0519ba30381fb75b6de5174ce1e3ee",
+        "domain": "Chemistry",
+        "pass_rate_all": 36.36,
+        "pass_rate_top_quartile": 37.5,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 0.0,
+        "irt_alpha": -0.0914,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0605
+      },
+      {
+        "item_hash": "sha256:9d8eb4e311d3cbb0ac6d695b2c802bca93b33178398beaa5ef44e40aa25eb016",
+        "domain": "Chemistry",
+        "pass_rate_all": 37.88,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": -0.0733,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0302
+      },
+      {
+        "item_hash": "sha256:0bb85dafd1a3544e318795a636cc8a8c75286bf3eb1133bc0cff9a9b92e1c8f7",
+        "domain": "Chemistry",
+        "pass_rate_all": 48.48,
+        "pass_rate_top_quartile": 68.75,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.007,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0917
+      },
+      {
+        "item_hash": "sha256:2e9034c830175e53948f25189d03c23f510c9b08bcebb37ebc15a894d0b5d623",
+        "domain": "Biology",
+        "pass_rate_all": 31.82,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.0309,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0534
+      },
+      {
+        "item_hash": "sha256:d2fa4251034fed0f53767900f6b03db60321ebdf0e74731f023e1dacf6ffc69a",
+        "domain": "Biology",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 81.25,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.0856,
+        "irt_beta": NaN,
+        "item_rest_r": -0.0185
+      },
+      {
+        "item_hash": "sha256:a156edef35c499a88738f5fc8f4f185742108b7279667f8058f21ff8f75b2774",
+        "domain": "Physics",
+        "pass_rate_all": 3.03,
+        "pass_rate_top_quartile": 6.25,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.1357,
+        "irt_beta": 8.0,
+        "item_rest_r": 0.0466
+      },
+      {
+        "item_hash": "sha256:78fee4cb0c9c8adf38e92631c017efc427ccb3a2294c057fd3527411a5b0891d",
+        "domain": "Biology",
+        "pass_rate_all": 25.76,
+        "pass_rate_top_quartile": 31.25,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.1468,
+        "irt_beta": 7.2158,
+        "item_rest_r": 0.1168
+      },
+      {
+        "item_hash": "sha256:edbd3b08771134e6c54a35ae9b05dfade0b38cc7e81edf1b50c4bc34abc08ae3",
+        "domain": "Biology",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 25.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 6.25,
+        "irt_alpha": 0.2062,
+        "irt_beta": 5.5519,
+        "item_rest_r": 0.0847
+      },
+      {
+        "item_hash": "sha256:ea0049f68096eff10c37537f34af8079706c7a6422ec0c120cbc05698cf25714",
+        "domain": "Chemistry",
+        "pass_rate_all": 65.15,
+        "pass_rate_top_quartile": 81.25,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.2256,
+        "irt_beta": -2.8025,
+        "item_rest_r": 0.0804
+      },
+      {
+        "item_hash": "sha256:251441dc92319e6e6301c35377ea3b94c5e122d0e6d311198d94e81c3387cf33",
+        "domain": "Chemistry",
+        "pass_rate_all": 39.39,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.2905,
+        "irt_beta": 1.5038,
+        "item_rest_r": 0.1173
+      },
+      {
+        "item_hash": "sha256:34f5d495e1ef68230caa41d0795e79fe909d1cdeb37c731a1505e81bde0e9ce6",
+        "domain": "Chemistry",
+        "pass_rate_all": 53.03,
+        "pass_rate_top_quartile": 62.5,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.3543,
+        "irt_beta": -0.358,
+        "item_rest_r": 0.2596
+      },
+      {
+        "item_hash": "sha256:c3b124c135cb38f0624a9234b0338cdf29f61bcbb9ddbc47a636ec75beb165ab",
+        "domain": "Chemistry",
+        "pass_rate_all": 27.27,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.3695,
+        "irt_beta": 2.7215,
+        "item_rest_r": 0.0884
+      },
+      {
+        "item_hash": "sha256:5cb4e895414d8541790b7ebf04c6617379abfc1dd25c88384c65074d44276596",
+        "domain": "Chemistry",
+        "pass_rate_all": 24.24,
+        "pass_rate_top_quartile": 37.5,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 0.399,
+        "irt_beta": 2.94,
+        "item_rest_r": 0.0699
+      },
+      {
+        "item_hash": "sha256:692e655e8d64bd000165dd4bb08d72328c4558a38bfc87a6f574270d2b15d06f",
+        "domain": "Biology",
+        "pass_rate_all": 28.79,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.4201,
+        "irt_beta": 2.2296,
+        "item_rest_r": 0.1328
+      },
+      {
+        "item_hash": "sha256:575a3ab1b24777fecc40e2f539ac63d70f54b6f50b6567404e1a3df31533d366",
+        "domain": "Chemistry",
+        "pass_rate_all": 28.79,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.4829,
+        "irt_beta": 1.9622,
+        "item_rest_r": 0.1797
+      },
+      {
+        "item_hash": "sha256:176ca4b46cc1b64fa40c6a686dadfe7f8d1c7823c35238c04e83a2b21fab7f33",
+        "domain": "Physics",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.4868,
+        "irt_beta": 1.7916,
+        "item_rest_r": 0.2169
+      },
+      {
+        "item_hash": "sha256:4e0d159bd420f727b0e9c344633f686b547f23db53670c78bd14e9c27d1c2566",
+        "domain": "Chemistry",
+        "pass_rate_all": 62.12,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.4903,
+        "irt_beta": -1.0716,
+        "item_rest_r": 0.2333
+      },
+      {
+        "item_hash": "sha256:93dc503ae2536ef04fa03a8e722de6b11f0ef21dc0fb09adec08e65b76efd17c",
+        "domain": "Chemistry",
+        "pass_rate_all": 33.33,
+        "pass_rate_top_quartile": 62.5,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 0.5329,
+        "irt_beta": 1.3747,
+        "item_rest_r": 0.2362
+      },
+      {
+        "item_hash": "sha256:116e7e0d02fca6c987f6547707ac539e663f35cb3fd96e72690d502d6f1b9fd8",
+        "domain": "Chemistry",
+        "pass_rate_all": 37.88,
+        "pass_rate_top_quartile": 62.5,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 0.5386,
+        "irt_beta": 0.9701,
+        "item_rest_r": 0.2435
+      },
+      {
+        "item_hash": "sha256:c37cf5945e29796aba243460834bfe1b4eabfa0c4f13a85be14bd36ddc9c7ee8",
+        "domain": "Chemistry",
+        "pass_rate_all": 34.85,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.564,
+        "irt_beta": 1.1797,
+        "item_rest_r": 0.1765
+      },
+      {
+        "item_hash": "sha256:5d1ce19aa8089909022f5d8967342996cf8e91adbbb6a34283fb8bfc3da0e487",
+        "domain": "Chemistry",
+        "pass_rate_all": 28.79,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.5747,
+        "irt_beta": 1.681,
+        "item_rest_r": 0.2046
+      },
+      {
+        "item_hash": "sha256:8fad242e37ae7b8564f8b082787bed6c376032b6e769a836ebca2cd4b70ce983",
+        "domain": "Chemistry",
+        "pass_rate_all": 45.45,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 0.5871,
+        "irt_beta": 0.3244,
+        "item_rest_r": 0.3246
+      },
+      {
+        "item_hash": "sha256:ba96f06caa917ef9048d6c0b545e73b1d24e4e8efe5d3a6b4fc3855f7c738d48",
+        "domain": "Chemistry",
+        "pass_rate_all": 42.42,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.6306,
+        "irt_beta": 0.5171,
+        "item_rest_r": 0.2722
+      },
+      {
+        "item_hash": "sha256:40470c43bafa390fbff6169c604b71c5dc63844993e7a27300ca3a7d59033010",
+        "domain": "Chemistry",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 81.25,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.6789,
+        "irt_beta": -0.4108,
+        "item_rest_r": 0.2473
+      },
+      {
+        "item_hash": "sha256:2ac47b5279c4531bf004cba5798125e268b5747fca7c3491fe0535ff91c2dd20",
+        "domain": "Chemistry",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.7395,
+        "irt_beta": 1.2511,
+        "item_rest_r": 0.247
+      },
+      {
+        "item_hash": "sha256:c215118c6033cc189bc42851abb50b4bcf5cfc35a0734ae48c357008646c6908",
+        "domain": "Chemistry",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.7567,
+        "irt_beta": -2.356,
+        "item_rest_r": 0.3273
+      },
+      {
+        "item_hash": "sha256:c8fa9b1d35532b763f88e89a394b1c5b6e37ac30c52aa9bd5932edf93e7c0f7f",
+        "domain": "Physics",
+        "pass_rate_all": 43.94,
+        "pass_rate_top_quartile": 75.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 0.786,
+        "irt_beta": 0.3381,
+        "item_rest_r": 0.4336
+      },
+      {
+        "item_hash": "sha256:72690f993596fa3a22a0cc68d252ec10962dca2dcb29b51f11be1ce899c9d261",
+        "domain": "Chemistry",
+        "pass_rate_all": 37.88,
+        "pass_rate_top_quartile": 50.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 0.7979,
+        "irt_beta": 0.6949,
+        "item_rest_r": 0.4044
+      },
+      {
+        "item_hash": "sha256:9fa124b879f6dfc4186824669fa26b71b3cd933dd06022e8ce5532d43fe0cccf",
+        "domain": "Chemistry",
+        "pass_rate_all": 33.33,
+        "pass_rate_top_quartile": 56.25,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 0.8155,
+        "irt_beta": 0.9626,
+        "item_rest_r": 0.2392
+      },
+      {
+        "item_hash": "sha256:39d1368018b81bcd68113ce192e5c31dd446aa79d46603234568994311d6d180",
+        "domain": "Biology",
+        "pass_rate_all": 51.52,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 0.8298,
+        "irt_beta": -0.103,
+        "item_rest_r": 0.2838
+      },
+      {
+        "item_hash": "sha256:922df81ad772f9fe48dac427a238aef770c03332716222c55f09f7c02b1b0403",
+        "domain": "Biology",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 0.8301,
+        "irt_beta": -1.2646,
+        "item_rest_r": 0.4356
+      },
+      {
+        "item_hash": "sha256:1989d7a0b88462b7739b14e9f5581f7482c54348784ce3111469e66ab753ec22",
+        "domain": "Biology",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 68.75,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 0.873,
+        "irt_beta": -2.1062,
+        "item_rest_r": 0.3054
+      },
+      {
+        "item_hash": "sha256:9606b4ed5e0c1261e0f03e1a7d1d6eeb28fdc79c5c5e09780cad01cae99ce456",
+        "domain": "Chemistry",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 75.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 0.9076,
+        "irt_beta": -0.3395,
+        "item_rest_r": 0.4476
+      },
+      {
+        "item_hash": "sha256:b379b4873e3bbd6d5763a0f7d5486ffe070fdaa7ea27a54158faeb50073bfdc5",
+        "domain": "Chemistry",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 0.911,
+        "irt_beta": -1.1841,
+        "item_rest_r": 0.354
+      },
+      {
+        "item_hash": "sha256:a01540d565fed01c582daf2ef70843b7ccff1414bd4cf70ad9e87accbf09b138",
+        "domain": "Chemistry",
+        "pass_rate_all": 90.91,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 75.0,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 0.9639,
+        "irt_beta": -2.7193,
+        "item_rest_r": 0.2462
+      },
+      {
+        "item_hash": "sha256:cd64b49c2dc9323cabd7f3e66db3bd454eaab3350902a73a30451112c76766ca",
+        "domain": "Biology",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 81.25,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 0.9666,
+        "irt_beta": -0.5606,
+        "item_rest_r": 0.4179
+      },
+      {
+        "item_hash": "sha256:653f31f7c85d43b89026e79ea10630c88fba71046df2702859efb4354bcb1aee",
+        "domain": "Chemistry",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.0957,
+        "irt_beta": -0.9728,
+        "item_rest_r": 0.3969
+      },
+      {
+        "item_hash": "sha256:5de55edd4048210c1cc4e9fdbeeb6f1c19d624bd4b19ce40251aae315aad6062",
+        "domain": "Biology",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 1.1744,
+        "irt_beta": -1.7129,
+        "item_rest_r": 0.4072
+      },
+      {
+        "item_hash": "sha256:0851e6bd89fa246652f8264b576b937fc3f7021b0a5c0ee1b6a76754e83d28b0",
+        "domain": "Chemistry",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.2074,
+        "irt_beta": -0.9965,
+        "item_rest_r": 0.4945
+      },
+      {
+        "item_hash": "sha256:2c42900a50c5b4816a2941444624ff3a029b2f4d016a1f7cce33373e7d074ef5",
+        "domain": "Chemistry",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 1.2248,
+        "irt_beta": -0.4968,
+        "item_rest_r": 0.4674
+      },
+      {
+        "item_hash": "sha256:0aded1419362056925ee7b8a398134c76a4583219c3b73a2519a044f50bdc83a",
+        "domain": "Chemistry",
+        "pass_rate_all": 37.88,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 1.258,
+        "irt_beta": 0.5024,
+        "item_rest_r": 0.3773
+      },
+      {
+        "item_hash": "sha256:46154983d88d6cce06b3634dcf549851006665c399cef2c6222fc66237bc284e",
+        "domain": "Chemistry",
+        "pass_rate_all": 42.42,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 1.2594,
+        "irt_beta": 0.2976,
+        "item_rest_r": 0.3878
+      },
+      {
+        "item_hash": "sha256:0e2d1605e1d7aafd1a202b3b1247e53f3fa8a8543d2f42a94b9f4422cdacdd84",
+        "domain": "Chemistry",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 75.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 1.2959,
+        "irt_beta": -1.4305,
+        "item_rest_r": 0.3192
+      },
+      {
+        "item_hash": "sha256:1860e898ecddcbaed5b16a4fb00c279a51fbf32838625b5b1df1c4518943ade1",
+        "domain": "Chemistry",
+        "pass_rate_all": 12.12,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 1.2999,
+        "irt_beta": 1.9567,
+        "item_rest_r": 0.2936
+      },
+      {
+        "item_hash": "sha256:160fdf001300d257dc195c25a09d419d5d8537b05018b74c84cba106be3f7c98",
+        "domain": "Chemistry",
+        "pass_rate_all": 62.12,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.3332,
+        "irt_beta": -0.545,
+        "item_rest_r": 0.4727
+      },
+      {
+        "item_hash": "sha256:25cb83dc1f52d0b5d8aa873c1b2d0090ef1f385323a519501ba61ed7c268ac78",
+        "domain": "Physics",
+        "pass_rate_all": 30.3,
+        "pass_rate_top_quartile": 68.75,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.4217,
+        "irt_beta": 0.8077,
+        "item_rest_r": 0.433
+      },
+      {
+        "item_hash": "sha256:92f95ecc7091b9db1e084613d52933ed34fdaf6da08e86afb902234b68220f3c",
+        "domain": "Physics",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.422,
+        "irt_beta": -0.9208,
+        "item_rest_r": 0.4709
+      },
+      {
+        "item_hash": "sha256:1784926751a628de6db4ac4111a3801908818252d2e5364742d63082e22eebda",
+        "domain": "Chemistry",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.4746,
+        "irt_beta": -0.2824,
+        "item_rest_r": 0.4684
+      },
+      {
+        "item_hash": "sha256:84dceaf11a0686e51164f2c434a3f5f6c062de9b6139a9149fa3e7fca9c199e3",
+        "domain": "Chemistry",
+        "pass_rate_all": 48.48,
+        "pass_rate_top_quartile": 81.25,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.4769,
+        "irt_beta": 0.021,
+        "item_rest_r": 0.5145
+      },
+      {
+        "item_hash": "sha256:c8b571c1b0243f40974d0b007800ad905bb15c2dfdf4f2f1de5a4950346c6ff9",
+        "domain": "Chemistry",
+        "pass_rate_all": 46.97,
+        "pass_rate_top_quartile": 68.75,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.4889,
+        "irt_beta": 0.0813,
+        "item_rest_r": 0.5372
+      },
+      {
+        "item_hash": "sha256:3d3194e6d8c50f295a47285be340257c79ffe004c6ba8a49426116f244a0ee81",
+        "domain": "Physics",
+        "pass_rate_all": 66.67,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.5111,
+        "irt_beta": -0.7068,
+        "item_rest_r": 0.4613
+      },
+      {
+        "item_hash": "sha256:c90d1eb956b7db0a0819e9b6b36e53980b826a6ff65e9b7687bedcc510565229",
+        "domain": "Chemistry",
+        "pass_rate_all": 33.33,
+        "pass_rate_top_quartile": 68.75,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.553,
+        "irt_beta": 0.64,
+        "item_rest_r": 0.4477
+      },
+      {
+        "item_hash": "sha256:cd112810a37fa85f0781eb04bf20ba89dd299d9f8b1e9229fcf84ee5e896ac2d",
+        "domain": "Physics",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.5832,
+        "irt_beta": -0.456,
+        "item_rest_r": 0.4878
+      },
+      {
+        "item_hash": "sha256:7a6ce39ad22129340ccb4660b68ce03d1d9911b4c8947af146b3506bca220c0b",
+        "domain": "Chemistry",
+        "pass_rate_all": 25.76,
+        "pass_rate_top_quartile": 75.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.6005,
+        "irt_beta": 0.9732,
+        "item_rest_r": 0.3912
+      },
+      {
+        "item_hash": "sha256:76123d25b1406b58637b07d99b8aaccd1f162433296f4281e702078d1e7c365c",
+        "domain": "Physics",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 1.6603,
+        "irt_beta": -1.1263,
+        "item_rest_r": 0.5115
+      },
+      {
+        "item_hash": "sha256:3b20a80c4e030b3e34a801ccf5bc32d091d4487a1f9bc0ea2dc5717423373881",
+        "domain": "Chemistry",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 1.6651,
+        "irt_beta": -0.2776,
+        "item_rest_r": 0.5496
+      },
+      {
+        "item_hash": "sha256:6198e8674fe1bdc49aa8d94d9e8dcdcc62e9af470aed3487416cc3ad39d9d758",
+        "domain": "Chemistry",
+        "pass_rate_all": 57.58,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 1.6724,
+        "irt_beta": -0.3351,
+        "item_rest_r": 0.5428
+      },
+      {
+        "item_hash": "sha256:d3f927d853d6d302637a6072b8c674e1cd0bb41232caca6bb0e3870e2cf355b6",
+        "domain": "Chemistry",
+        "pass_rate_all": 42.42,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 1.688,
+        "irt_beta": 0.2469,
+        "item_rest_r": 0.4951
+      },
+      {
+        "item_hash": "sha256:79ced5675856bd524aa7da40ecdad81db9b311d38a1d08861da7caece5366e5c",
+        "domain": "Physics",
+        "pass_rate_all": 72.73,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 1.7232,
+        "irt_beta": -0.9188,
+        "item_rest_r": 0.4946
+      },
+      {
+        "item_hash": "sha256:ed33986fd0ff3efb42c390125799900c74b75ba1d68570cd4e8f43bff21e101b",
+        "domain": "Chemistry",
+        "pass_rate_all": 50.0,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.7329,
+        "irt_beta": -0.0483,
+        "item_rest_r": 0.5245
+      },
+      {
+        "item_hash": "sha256:7f6cd3137a3f33c15ff3a0709386081f6ce4293786af404312c9b685c116ad74",
+        "domain": "Chemistry",
+        "pass_rate_all": 51.52,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 1.8089,
+        "irt_beta": -0.1073,
+        "item_rest_r": 0.5806
+      },
+      {
+        "item_hash": "sha256:ece89fadfae6574bf2d50b8094db9e27251dc0a7570922b49425028c6329b22a",
+        "domain": "Physics",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 68.75,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 1.8392,
+        "irt_beta": -1.6981,
+        "item_rest_r": 0.3802
+      },
+      {
+        "item_hash": "sha256:6de27c7b17aea4d0e093d60a276cc536440f6436e6577b363d76a549c06f35e0",
+        "domain": "Chemistry",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 1.8516,
+        "irt_beta": -0.782,
+        "item_rest_r": 0.5929
+      },
+      {
+        "item_hash": "sha256:49d59d911ef987f8649aef8979f7eeb2f39dd78ad2fbc4dcd1f7624efbc899ea",
+        "domain": "Chemistry",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 1.9402,
+        "irt_beta": -0.7735,
+        "item_rest_r": 0.5579
+      },
+      {
+        "item_hash": "sha256:3bae862690cba6881d2e96b6c7595068dd4909e3289f7998f4cef874bd2b84d7",
+        "domain": "Physics",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 2.0006,
+        "irt_beta": -1.1189,
+        "item_rest_r": 0.5312
+      },
+      {
+        "item_hash": "sha256:bf8764a10e6394bd2cd93a3607b3dc2f06bce3d181f219944e5218644ac2737b",
+        "domain": "Chemistry",
+        "pass_rate_all": 50.0,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 2.0029,
+        "irt_beta": -0.0563,
+        "item_rest_r": 0.6108
+      },
+      {
+        "item_hash": "sha256:3515cd4f6fcb2042f0ac29689260e8a5982b6707458f76ce4c819533cc8cef78",
+        "domain": "Physics",
+        "pass_rate_all": 68.18,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 2.0528,
+        "irt_beta": -0.7095,
+        "item_rest_r": 0.6059
+      },
+      {
+        "item_hash": "sha256:d31d5b63e08837dee44c8aff0a037f1435d38036f638a63d6f784098072d6b55",
+        "domain": "Chemistry",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 2.0866,
+        "irt_beta": -0.2765,
+        "item_rest_r": 0.6085
+      },
+      {
+        "item_hash": "sha256:3a9633b01270df969492e78be932843b9feadf9152282a4d92500723eb3d74ea",
+        "domain": "Physics",
+        "pass_rate_all": 59.09,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 2.0959,
+        "irt_beta": -0.3842,
+        "item_rest_r": 0.6382
+      },
+      {
+        "item_hash": "sha256:0288dcdc6603b37819c74f135cf51254ab1e748bfb270abf71894e5ee4fec5e0",
+        "domain": "Chemistry",
+        "pass_rate_all": 54.55,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 2.1107,
+        "irt_beta": -0.2226,
+        "item_rest_r": 0.6486
+      },
+      {
+        "item_hash": "sha256:a085d0d801f83373bfe78d48be4430a725d9f2a6d2386b0af42718eab78e1d1c",
+        "domain": "Chemistry",
+        "pass_rate_all": 48.48,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 2.1222,
+        "irt_beta": -0.0046,
+        "item_rest_r": 0.5995
+      },
+      {
+        "item_hash": "sha256:a0e6702c99964c1f763cd1477826f6267dc2e0a662adc8bfe625b604d118d3ad",
+        "domain": "Chemistry",
+        "pass_rate_all": 62.12,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 2.1556,
+        "irt_beta": -0.4906,
+        "item_rest_r": 0.6742
+      },
+      {
+        "item_hash": "sha256:b68d2b0a158f6ecd0e2530be489bc4d3102c3d51477f947c63d4b9b25ded01d1",
+        "domain": "Chemistry",
+        "pass_rate_all": 15.15,
+        "pass_rate_top_quartile": 43.75,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 2.1927,
+        "irt_beta": 1.3717,
+        "item_rest_r": 0.3988
+      },
+      {
+        "item_hash": "sha256:bf7c900a3561e9e743d76d97e3fbd5d13d022a92f19ae58956a3d9f5aa997806",
+        "domain": "Chemistry",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 2.203,
+        "irt_beta": -0.4369,
+        "item_rest_r": 0.6601
+      },
+      {
+        "item_hash": "sha256:413f4c7a7d554a063804b612c5bcb01b85ac80b7a8b7b37c30766b31b6639599",
+        "domain": "Chemistry",
+        "pass_rate_all": 66.67,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 2.2311,
+        "irt_beta": -0.6478,
+        "item_rest_r": 0.6201
+      },
+      {
+        "item_hash": "sha256:fd05678167f15f4685d01f219ff1555560d8cf9fd6040b9cca303af2c8fdc563",
+        "domain": "Chemistry",
+        "pass_rate_all": 46.97,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 2.2766,
+        "irt_beta": 0.0456,
+        "item_rest_r": 0.6187
+      },
+      {
+        "item_hash": "sha256:237bd3ba7cc3dca29ec541200ae434fb14703b0809475a1de0ecf2d3cf9403ee",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 2.2821,
+        "irt_beta": -1.1988,
+        "item_rest_r": 0.4791
+      },
+      {
+        "item_hash": "sha256:07ec4081c1be1fd1e945d4e80202083d42d939d9589e6200474a5bb5fd45a151",
+        "domain": "Chemistry",
+        "pass_rate_all": 74.24,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 2.3064,
+        "irt_beta": -0.9104,
+        "item_rest_r": 0.6339
+      },
+      {
+        "item_hash": "sha256:39984ae3d3365b7a624c94b0d74e7b8e07e65f6ca1301b4c32b53cab25aba0a9",
+        "domain": "Chemistry",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 2.3891,
+        "irt_beta": -1.013,
+        "item_rest_r": 0.5498
+      },
+      {
+        "item_hash": "sha256:ea9198d6847e684ffd293bdbbe4b1cf3ecf454d6cd42482cdfffd5211677701b",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 2.451,
+        "irt_beta": -1.177,
+        "item_rest_r": 0.5454
+      },
+      {
+        "item_hash": "sha256:18d95452a84bbfb17712f43c1cb2155e2b549c2d51d849027b6b2661bbc5378f",
+        "domain": "Chemistry",
+        "pass_rate_all": 34.85,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 2.4518,
+        "irt_beta": 0.4893,
+        "item_rest_r": 0.603
+      },
+      {
+        "item_hash": "sha256:cf9c5f47a05a3f5b73f6193d52670eed294cb6ba2defca906268767bed3cac22",
+        "domain": "Chemistry",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 2.4611,
+        "irt_beta": -1.0074,
+        "item_rest_r": 0.5549
+      },
+      {
+        "item_hash": "sha256:4f127c8648162b1e35a909c9fad0208b89568b930737d77c10ac8c64d191e4b2",
+        "domain": "Chemistry",
+        "pass_rate_all": 50.0,
+        "pass_rate_top_quartile": 87.5,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 2.4998,
+        "irt_beta": -0.0687,
+        "item_rest_r": 0.7088
+      },
+      {
+        "item_hash": "sha256:3105eb014d0faf87f1e6906686133ec424094b3314e02ed38e72320248489e60",
+        "domain": "Chemistry",
+        "pass_rate_all": 59.09,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 2.5369,
+        "irt_beta": -0.3853,
+        "item_rest_r": 0.6455
+      },
+      {
+        "item_hash": "sha256:0644a36cfb410f2783820660cede149b5f29535ac4ef83e94cf6b5b65da6c5b7",
+        "domain": "Biology",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 2.5795,
+        "irt_beta": -1.2818,
+        "item_rest_r": 0.5996
+      },
+      {
+        "item_hash": "sha256:0cdd1adc92ee6c1da501bf9a65ee45776c27f29f8cebb4989ec8c3fc06ab73ce",
+        "domain": "Biology",
+        "pass_rate_all": 96.97,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 87.5,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 2.607,
+        "irt_beta": -2.0396,
+        "item_rest_r": 0.2415
+      },
+      {
+        "item_hash": "sha256:31ba319989f47890271707457525da2aca62635342659833c8877f9e556890c5",
+        "domain": "Biology",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 2.6163,
+        "irt_beta": -0.7412,
+        "item_rest_r": 0.6713
+      },
+      {
+        "item_hash": "sha256:7b122b32e0de26891ad29aa9f943418f8217ec3a22a2d41ee71501aae8c7f239",
+        "domain": "Chemistry",
+        "pass_rate_all": 51.52,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 2.6294,
+        "irt_beta": -0.1246,
+        "item_rest_r": 0.7087
+      },
+      {
+        "item_hash": "sha256:09cbef2f2646a0c42261c1d153f6ae79a7b42d14aeeab603f360bbaa5405e827",
+        "domain": "Physics",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 2.6495,
+        "irt_beta": -1.0475,
+        "item_rest_r": 0.5513
+      },
+      {
+        "item_hash": "sha256:b937f9112ca1305144aafab5fd2d72cf96e87f453ae8b205d472934e1c3823f1",
+        "domain": "Chemistry",
+        "pass_rate_all": 34.85,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 2.685,
+        "irt_beta": 0.4798,
+        "item_rest_r": 0.6
+      },
+      {
+        "item_hash": "sha256:638b7db329f8bbcbb537b7c16f3659433660c096f3ba9eca00adfee927abd57c",
+        "domain": "Chemistry",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 2.7864,
+        "irt_beta": -1.2581,
+        "item_rest_r": 0.5391
+      },
+      {
+        "item_hash": "sha256:e5c247c455dee485c3545f5a81cfadded58543a1403acc045fbcef5524c10ee9",
+        "domain": "Physics",
+        "pass_rate_all": 59.09,
+        "pass_rate_top_quartile": 93.75,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 2.8287,
+        "irt_beta": -0.3886,
+        "item_rest_r": 0.7241
+      },
+      {
+        "item_hash": "sha256:3811a2da75517bed3469892acfa82c69f3e803b0912fd4ca70054e0299562341",
+        "domain": "Chemistry",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 2.8397,
+        "irt_beta": -0.9853,
+        "item_rest_r": 0.6033
+      },
+      {
+        "item_hash": "sha256:f862845555041d541a2db7a2500d636ac8a30e96bec93cb1f53a8045c7b9f2b3",
+        "domain": "Physics",
+        "pass_rate_all": 68.18,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 2.9867,
+        "irt_beta": -0.6884,
+        "item_rest_r": 0.724
+      },
+      {
+        "item_hash": "sha256:499b4937d5b519c7a6a224c647b0730688f4a43004c6ce77585e46be82aa611d",
+        "domain": "Biology",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 2.9995,
+        "irt_beta": -1.2961,
+        "item_rest_r": 0.5301
+      },
+      {
+        "item_hash": "sha256:38b5fc8e5e64d58fba9d1dfb0b03f3b3fe6e7f12ca3bce789ea8fa13d0235720",
+        "domain": "Chemistry",
+        "pass_rate_all": 46.97,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 3.0331,
+        "irt_beta": 0.0285,
+        "item_rest_r": 0.6617
+      },
+      {
+        "item_hash": "sha256:7fc0aeaf72bea41f19a1a7aeca8dd17126f3d279e74bfa92954f7e55fd0d4313",
+        "domain": "Physics",
+        "pass_rate_all": 72.73,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 3.074,
+        "irt_beta": -0.8322,
+        "item_rest_r": 0.6883
+      },
+      {
+        "item_hash": "sha256:491ecdd5f2dd3f1ad268ebd293c5017c750045295ae2455c1c46b5bac00d896e",
+        "domain": "Chemistry",
+        "pass_rate_all": 66.67,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 3.1154,
+        "irt_beta": -0.6401,
+        "item_rest_r": 0.6959
+      },
+      {
+        "item_hash": "sha256:9d261a6dd1ad61e97e8140369e83dd39bfe02069b6518897683b036fe3e9a570",
+        "domain": "Physics",
+        "pass_rate_all": 95.45,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 81.25,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 3.1381,
+        "irt_beta": -1.7447,
+        "item_rest_r": 0.2915
+      },
+      {
+        "item_hash": "sha256:8f31bba28914395b3e95a621fd9e54e57514a8a07941a1c0e5aa72e66571c0c0",
+        "domain": "Chemistry",
+        "pass_rate_all": 62.12,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 3.266,
+        "irt_beta": -0.4948,
+        "item_rest_r": 0.7059
+      },
+      {
+        "item_hash": "sha256:a60c3dfb38cbb13a486b767a7c22a513f3d1b41ba1d80763e1040a866bd797c0",
+        "domain": "Chemistry",
+        "pass_rate_all": 74.24,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 3.3219,
+        "irt_beta": -0.8767,
+        "item_rest_r": 0.6804
+      },
+      {
+        "item_hash": "sha256:0c06a4dcd2d9dc68ef8f2aabef7f897c1c812fd5d5331ce27150d6179ccb1ec8",
+        "domain": "Physics",
+        "pass_rate_all": 59.09,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 3.4146,
+        "irt_beta": -0.3965,
+        "item_rest_r": 0.719
+      },
+      {
+        "item_hash": "sha256:3027eeea9e046ad7fa9033a9c29bded0c45bb0e283b458247fc3e877a86e3df8",
+        "domain": "Physics",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 3.4162,
+        "irt_beta": -0.9218,
+        "item_rest_r": 0.6725
+      },
+      {
+        "item_hash": "sha256:05d7426fc084912b2e391816e9ce48e5791ad15e0915ad14d2062880b770f594",
+        "domain": "Physics",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 3.4288,
+        "irt_beta": -0.9217,
+        "item_rest_r": 0.6641
+      },
+      {
+        "item_hash": "sha256:0896aed7c23a5c8eaa2e56e6eb0ef4f6c34fde6a0cb86112308d0c4454575627",
+        "domain": "Physics",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 3.4413,
+        "irt_beta": -0.7832,
+        "item_rest_r": 0.738
+      },
+      {
+        "item_hash": "sha256:5ee06a2a99d9ba2c23e76ef626b4115f41dc6b82a62a1f02d254e7ba6fd3903a",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 3.4447,
+        "irt_beta": -1.1582,
+        "item_rest_r": 0.5978
+      },
+      {
+        "item_hash": "sha256:65b00a42606e4bb5e91db902cbf4d78ed29ef31702bbe8b1f035c16802adf825",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 3.4639,
+        "irt_beta": -1.1085,
+        "item_rest_r": 0.6054
+      },
+      {
+        "item_hash": "sha256:0833cb09c18a0708d2320c02f232d3c7d2c4f98b9b4242a416bfa94904503275",
+        "domain": "Chemistry",
+        "pass_rate_all": 66.67,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 3.5114,
+        "irt_beta": -0.6432,
+        "item_rest_r": 0.7209
+      },
+      {
+        "item_hash": "sha256:b18df2ce1ec27aa0c8839b652cc68ed242beaa62025a08bcb436495cae709786",
+        "domain": "Chemistry",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 3.5424,
+        "irt_beta": -0.4485,
+        "item_rest_r": 0.7781
+      },
+      {
+        "item_hash": "sha256:c6646de3348a4d5ee306e3d6bd228fa6a8abbec6b1cd4ca2a57b16cb6f879191",
+        "domain": "Chemistry",
+        "pass_rate_all": 74.24,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 3.5631,
+        "irt_beta": -0.8746,
+        "item_rest_r": 0.7041
+      },
+      {
+        "item_hash": "sha256:2557456cffba7a6586201fcdf3b3b2c6060e86334820b75815e6d3103b1e7e07",
+        "domain": "Biology",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 3.5651,
+        "irt_beta": -1.0115,
+        "item_rest_r": 0.6506
+      },
+      {
+        "item_hash": "sha256:0fc679b32cf08e7f3463246ab4853c1e5115c08aca54eff88bac6d06eaf87dd1",
+        "domain": "Physics",
+        "pass_rate_all": 63.64,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 3.621,
+        "irt_beta": -0.5484,
+        "item_rest_r": 0.7681
+      },
+      {
+        "item_hash": "sha256:c08de760a1e4d218ec8386eb43c237466e7fa9cba00945018a66c8b96a0467a7",
+        "domain": "Physics",
+        "pass_rate_all": 56.06,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 100.0,
+        "irt_alpha": 3.6878,
+        "irt_beta": -0.2973,
+        "item_rest_r": 0.7859
+      },
+      {
+        "item_hash": "sha256:76d835e2e633486f48a4036ad8fbd79c17f8b7d44ed2a3741966b55149536a80",
+        "domain": "Physics",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 3.7879,
+        "irt_beta": -1.3499,
+        "item_rest_r": 0.4942
+      },
+      {
+        "item_hash": "sha256:e28c2508cab19c4bf36d7896cc2afa488a23926f7a8c7869fd652fa3c28f37bc",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 3.8606,
+        "irt_beta": -1.0964,
+        "item_rest_r": 0.6349
+      },
+      {
+        "item_hash": "sha256:6842db906edf142a463d64530d2295dc2a0a3c9bea9b4ec0a757833b262d0e50",
+        "domain": "Physics",
+        "pass_rate_all": 74.24,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 3.9069,
+        "irt_beta": -0.8735,
+        "item_rest_r": 0.7523
+      },
+      {
+        "item_hash": "sha256:66dd62b4b146c878f26f8af3f7981a855d02e6a6b5144fd59524bca79e0a3851",
+        "domain": "Physics",
+        "pass_rate_all": 66.67,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 3.9582,
+        "irt_beta": -0.6479,
+        "item_rest_r": 0.749
+      },
+      {
+        "item_hash": "sha256:389d68045e88e3cde22e09f282ebcf9e5e1ecf831bab8baef30510a7183d7f25",
+        "domain": "Chemistry",
+        "pass_rate_all": 72.73,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 4.0815,
+        "irt_beta": -0.8297,
+        "item_rest_r": 0.7244
+      },
+      {
+        "item_hash": "sha256:9e07913bbb0ce4fbe239b4b5e05e06efe4f0001c5a233798032284a8eab9cd8f",
+        "domain": "Chemistry",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 4.0844,
+        "irt_beta": -1.0473,
+        "item_rest_r": 0.6723
+      },
+      {
+        "item_hash": "sha256:0dcbc8e5708187416d13abdea2e657402420b654b860239753cadf3e64461607",
+        "domain": "Physics",
+        "pass_rate_all": 63.64,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 4.1086,
+        "irt_beta": -0.5547,
+        "item_rest_r": 0.7688
+      },
+      {
+        "item_hash": "sha256:4bc34524a6d931af0183d0ab6f9195b13de4f3ce458f5fe820c27b70e7687762",
+        "domain": "Chemistry",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 4.2006,
+        "irt_beta": -1.0457,
+        "item_rest_r": 0.657
+      },
+      {
+        "item_hash": "sha256:16047d8873a71e9cbb8851b644e2ef0ea7b34201d0285a6c2daaab3ddbdd07cd",
+        "domain": "Physics",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 4.2137,
+        "irt_beta": -0.9596,
+        "item_rest_r": 0.7182
+      },
+      {
+        "item_hash": "sha256:6167ae219dc3428f453c5015723dbd1031e6ce5099dce1b51a2bd3d2b7939ecc",
+        "domain": "Physics",
+        "pass_rate_all": 68.18,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 4.2366,
+        "irt_beta": -0.697,
+        "item_rest_r": 0.8071
+      },
+      {
+        "item_hash": "sha256:2f8ebe0c40e1b0264a49f688a3a025ca2a91821d1d415b080bb25266aa9a1570",
+        "domain": "Chemistry",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 4.2981,
+        "irt_beta": -0.9592,
+        "item_rest_r": 0.6961
+      },
+      {
+        "item_hash": "sha256:8ddbb3822df4bb48ce3c772fbb079bae3d39b66a17d23a5e837505a0fed6422f",
+        "domain": "Physics",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 4.4617,
+        "irt_beta": -0.7442,
+        "item_rest_r": 0.7694
+      },
+      {
+        "item_hash": "sha256:dd42c2da07eb1109ba79d8eb9a478ee265155f9dbb45309a399084945a9ff865",
+        "domain": "Physics",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 4.4721,
+        "irt_beta": -1.1719,
+        "item_rest_r": 0.6204
+      },
+      {
+        "item_hash": "sha256:f58359cbaa07631fbbfcfec11ea145c5cefe6da19ebd9b5dedfcb045d5a40f8f",
+        "domain": "Chemistry",
+        "pass_rate_all": 60.61,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 100.0,
+        "irt_alpha": 4.5166,
+        "irt_beta": -0.4618,
+        "item_rest_r": 0.828
+      },
+      {
+        "item_hash": "sha256:75d5ce4942ccadaaa03141682457811f2112529ec337ed3a784d7aedd0731caa",
+        "domain": "Physics",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 4.5473,
+        "irt_beta": -1.1702,
+        "item_rest_r": 0.6075
+      },
+      {
+        "item_hash": "sha256:a871aec07bc0ac1133c89423b14c137b78e574f34a6ae3956cadd9dd9e2e2a49",
+        "domain": "Physics",
+        "pass_rate_all": 68.18,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 4.5724,
+        "irt_beta": -0.7006,
+        "item_rest_r": 0.7747
+      },
+      {
+        "item_hash": "sha256:f0c59b3fc3b71a388a26b8e4fb16f7c4ed8ca5f32103648f96baba21fd9068e6",
+        "domain": "Physics",
+        "pass_rate_all": 92.42,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 75.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 4.5725,
+        "irt_beta": -1.4196,
+        "item_rest_r": 0.4575
+      },
+      {
+        "item_hash": "sha256:2432a008900472c0eec66b5ed1f3b935b6f94c2d639ac49acab540c9c9c4440c",
+        "domain": "Physics",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 4.655,
+        "irt_beta": -0.7459,
+        "item_rest_r": 0.7593
+      },
+      {
+        "item_hash": "sha256:211e213712163aa3e6a763d0e938f5f4bd76150a02c33579210335c9e5305948",
+        "domain": "Biology",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 4.6865,
+        "irt_beta": -1.3054,
+        "item_rest_r": 0.5299
+      },
+      {
+        "item_hash": "sha256:1bc303f6f485cfa440437c80b08c384944da1ab817b1cfcc5fc3d25981c87cb6",
+        "domain": "Chemistry",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 4.6888,
+        "irt_beta": -0.9167,
+        "item_rest_r": 0.7408
+      },
+      {
+        "item_hash": "sha256:3412803c2050b4a549de6c3a44df40aaccff338d0fa4bc1ca5ea01b9bdba4e3f",
+        "domain": "Chemistry",
+        "pass_rate_all": 72.73,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 4.7497,
+        "irt_beta": -0.8331,
+        "item_rest_r": 0.7581
+      },
+      {
+        "item_hash": "sha256:0f258683a5d04c7296f1718db0034210c2a3b3a9c1d850cfd9cbdc319e758de6",
+        "domain": "Chemistry",
+        "pass_rate_all": 45.45,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 100.0,
+        "irt_alpha": 4.7661,
+        "irt_beta": 0.0692,
+        "item_rest_r": 0.7486
+      },
+      {
+        "item_hash": "sha256:8227cb83bd1260d6c1499067137bdfcf65f96c0a0a552da3358c044931c17acd",
+        "domain": "Physics",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 4.8025,
+        "irt_beta": -1.0399,
+        "item_rest_r": 0.6875
+      },
+      {
+        "item_hash": "sha256:7c606437427070af081f58ddb55174471335afd94020e98f4ce746f0603add6b",
+        "domain": "Physics",
+        "pass_rate_all": 68.18,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 5.2253,
+        "irt_beta": -0.7073,
+        "item_rest_r": 0.8032
+      },
+      {
+        "item_hash": "sha256:a32d3912fbc227f29a355d80464891bac2ad7059a8fa1cae0ba44a0fde1a2849",
+        "domain": "Chemistry",
+        "pass_rate_all": 90.91,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 5.2867,
+        "irt_beta": -1.3346,
+        "item_rest_r": 0.4986
+      },
+      {
+        "item_hash": "sha256:71ae2230882faaf2f1f82b8375b4ebc716202bb3feb8c3d0df49e2d913fd7257",
+        "domain": "Physics",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 5.2939,
+        "irt_beta": -0.9978,
+        "item_rest_r": 0.7213
+      },
+      {
+        "item_hash": "sha256:e9dd7847d2f420e8dea41b9e1b473a213f97fc6ade0276592f63d2cfbbb3d460",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 5.4588,
+        "irt_beta": -1.0761,
+        "item_rest_r": 0.6931
+      },
+      {
+        "item_hash": "sha256:9f40dc4a7b55d1847282cae55c4f7503a59c4b046bd320fc01bbe8835c9f79f0",
+        "domain": "Physics",
+        "pass_rate_all": 72.73,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 5.5268,
+        "irt_beta": -0.8378,
+        "item_rest_r": 0.812
+      },
+      {
+        "item_hash": "sha256:146948bda7eb39298b0235141e73439a5046909cb6817aab7ea244a2df6e0d8f",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 5.5524,
+        "irt_beta": -1.0757,
+        "item_rest_r": 0.6885
+      },
+      {
+        "item_hash": "sha256:c0001a0967e02c465dc8e1a6164a158af9df9b7670a86396ff32092f2f6595a4",
+        "domain": "Chemistry",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 5.5674,
+        "irt_beta": -1.0366,
+        "item_rest_r": 0.7297
+      },
+      {
+        "item_hash": "sha256:61a7efc9d3ad5a144cfa3fb46c25dfb5d78802a82aa8a1ce489c7ab88475e9f4",
+        "domain": "Physics",
+        "pass_rate_all": 71.21,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 6.25,
+        "top_minus_bottom_pp": 93.75,
+        "irt_alpha": 5.7678,
+        "irt_beta": -0.798,
+        "item_rest_r": 0.8369
+      },
+      {
+        "item_hash": "sha256:37c7a08c463404414dccd252f4f3d74110411160510960055f5b789ec520f232",
+        "domain": "Physics",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 5.7954,
+        "irt_beta": -1.1524,
+        "item_rest_r": 0.6502
+      },
+      {
+        "item_hash": "sha256:43a4821fe9605b1047660a5ad3db8bd8eb0a815188457808f0b6e7e5d3862a89",
+        "domain": "Physics",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 5.9892,
+        "irt_beta": -0.9976,
+        "item_rest_r": 0.7248
+      },
+      {
+        "item_hash": "sha256:86bc5acd70f2fb4f50b705fa5774ef48aedeafcef1914e98e691ff20afad28a1",
+        "domain": "Physics",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 6.068,
+        "irt_beta": -1.2706,
+        "item_rest_r": 0.5356
+      },
+      {
+        "item_hash": "sha256:3c5713001bed5f7bbbd697f3981062acaaeb7e85463419199bd2dd789b4eb4fe",
+        "domain": "Physics",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 6.1507,
+        "irt_beta": -0.9594,
+        "item_rest_r": 0.7498
+      },
+      {
+        "item_hash": "sha256:1e587ed26468c593488217113e3696fa6212d78625c39bc60744cb6d35929bca",
+        "domain": "Physics",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 6.2993,
+        "irt_beta": -0.9213,
+        "item_rest_r": 0.7634
+      },
+      {
+        "item_hash": "sha256:dc6c8eaa0b8c77f7badd56854cb631ee5f6980f48fbd3061a4bc70b96f24cfe6",
+        "domain": "Physics",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 6.312,
+        "irt_beta": -0.9598,
+        "item_rest_r": 0.754
+      },
+      {
+        "item_hash": "sha256:4e61fd1c459646b34233f86a3fd9462f2810fc1e7c2901c986eafd4cfb445c4c",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 6.3851,
+        "irt_beta": -1.1103,
+        "item_rest_r": 0.6752
+      },
+      {
+        "item_hash": "sha256:7e9ee0ac45cc1e2cd6058d27c57029d0b42f7164520f7ab461a53da2c50a4fec",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 6.4875,
+        "irt_beta": -1.0726,
+        "item_rest_r": 0.6968
+      },
+      {
+        "item_hash": "sha256:63f83b6048ddbca8740a30fb8258579f86699711019f728de77e7d61a3edea9b",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 6.5001,
+        "irt_beta": -1.1853,
+        "item_rest_r": 0.6296
+      },
+      {
+        "item_hash": "sha256:cfd29b43ede8a0069a0b19bad9d7db619f9684274f383d4970ee4988a1653075",
+        "domain": "Physics",
+        "pass_rate_all": 74.24,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 6.5043,
+        "irt_beta": -0.8832,
+        "item_rest_r": 0.7932
+      },
+      {
+        "item_hash": "sha256:f3af0deca8d02fe6c815aacf6243c68e85824f26d19c8b3d8f14c0619603fe79",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 6.5925,
+        "irt_beta": -1.1846,
+        "item_rest_r": 0.6399
+      },
+      {
+        "item_hash": "sha256:f6a059d8c967b9129f8d8a357c4c38e496a61feb1424e1a9837fc763e9278520",
+        "domain": "Physics",
+        "pass_rate_all": 77.27,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 6.6042,
+        "irt_beta": -0.9604,
+        "item_rest_r": 0.7677
+      },
+      {
+        "item_hash": "sha256:b7e027f8bbd52d481b137d71606a61a7f64c4adf40e1acafd98d1558f4802d06",
+        "domain": "Physics",
+        "pass_rate_all": 95.45,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 81.25,
+        "top_minus_bottom_pp": 18.75,
+        "irt_alpha": 6.6596,
+        "irt_beta": -1.4535,
+        "item_rest_r": 0.3899
+      },
+      {
+        "item_hash": "sha256:eb8d18e28bb59f7ea3b8f05a2318fccecd3e4fa48c9e9e71f05618b2c6051b30",
+        "domain": "Physics",
+        "pass_rate_all": 93.94,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 75.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 6.7773,
+        "irt_beta": -1.3938,
+        "item_rest_r": 0.4676
+      },
+      {
+        "item_hash": "sha256:64cd802bc2204ccf867836e9df530e7babd23a5a50a65a644224743d484b876d",
+        "domain": "Physics",
+        "pass_rate_all": 81.82,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 6.8706,
+        "irt_beta": -1.072,
+        "item_rest_r": 0.6959
+      },
+      {
+        "item_hash": "sha256:5d3d58a27b9572de9196b6c9cc0e2901868491ff6d821d5079185aaf4f9bd047",
+        "domain": "Physics",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 6.9375,
+        "irt_beta": -1.1453,
+        "item_rest_r": 0.681
+      },
+      {
+        "item_hash": "sha256:6923e69391ad3498778d2171e0723ef33f76d6a045bb2ce60d16d0a2d68632b1",
+        "domain": "Physics",
+        "pass_rate_all": 96.97,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 87.5,
+        "top_minus_bottom_pp": 12.5,
+        "irt_alpha": 6.9639,
+        "irt_beta": -1.5121,
+        "item_rest_r": 0.3094
+      },
+      {
+        "item_hash": "sha256:b1bfd1f2d455862564ed4558c0c2836a6fa89f0f07ffb549462d55f82feaab05",
+        "domain": "Chemistry",
+        "pass_rate_all": 87.88,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 7.5258,
+        "irt_beta": -1.2159,
+        "item_rest_r": 0.6043
+      },
+      {
+        "item_hash": "sha256:6dd88e73bcbef38371ff2354ca7c95756392fe9350e8ea7b722fa009902ccb71",
+        "domain": "Physics",
+        "pass_rate_all": 92.42,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 68.75,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 7.5386,
+        "irt_beta": -1.3328,
+        "item_rest_r": 0.483
+      },
+      {
+        "item_hash": "sha256:14341e5d62f2e9b2ca079ce05117197b3da59e1285584bba9a61f62e84ada4af",
+        "domain": "Chemistry",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 7.7808,
+        "irt_beta": -1.1071,
+        "item_rest_r": 0.7154
+      },
+      {
+        "item_hash": "sha256:4562a005a49921dbef7d55945785614a8464f4405a5c1177fb1aa2bbf5f87922",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 7.9103,
+        "irt_beta": -1.1779,
+        "item_rest_r": 0.6462
+      },
+      {
+        "item_hash": "sha256:f037872fe28f7b67b9a37eab8758f56bbd6d6920c8201c1081063993becedd77",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 7.9608,
+        "irt_beta": -1.1069,
+        "item_rest_r": 0.7221
+      },
+      {
+        "item_hash": "sha256:44100aa89aece74c59216ee7e26a515806707aaaf406de93b9f8a67bce126ad4",
+        "domain": "Chemistry",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 7.9814,
+        "irt_beta": -1.2498,
+        "item_rest_r": 0.5991
+      },
+      {
+        "item_hash": "sha256:a83289eadfa30a1b9faaa6cb65d1609926d037b09364bc66d1356f423ab4b416",
+        "domain": "Physics",
+        "pass_rate_all": 78.79,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 8.0629,
+        "irt_beta": -0.9998,
+        "item_rest_r": 0.7807
+      },
+      {
+        "item_hash": "sha256:7725edab3af541244022ab284afe42f85d1f7fca13bf0b04a7455f77b324a861",
+        "domain": "Chemistry",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 8.1983,
+        "irt_beta": -1.2484,
+        "item_rest_r": 0.6106
+      },
+      {
+        "item_hash": "sha256:23715a3d81704f2eb29cca4a32cfe5aef9adf00c215c924cbe002afbdde1fe1f",
+        "domain": "Physics",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 18.75,
+        "top_minus_bottom_pp": 81.25,
+        "irt_alpha": 8.2004,
+        "irt_beta": -1.0358,
+        "item_rest_r": 0.7593
+      },
+      {
+        "item_hash": "sha256:daeb260eecbde6d2b1f3eb14c8e980f58bdec429b01f484c2c00ade6daf78852",
+        "domain": "Physics",
+        "pass_rate_all": 84.85,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 8.2113,
+        "irt_beta": -1.1419,
+        "item_rest_r": 0.683
+      },
+      {
+        "item_hash": "sha256:01cf5f703c9306dfec637104b1c12dd19b9181ec1e80321e2cc63c28bdb80a27",
+        "domain": "Physics",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 8.3041,
+        "irt_beta": -0.9275,
+        "item_rest_r": 0.8051
+      },
+      {
+        "item_hash": "sha256:5c8a26b663d992c1cba4e154d011b5c8f8f834ae997bf415a994c4f9239696d8",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 8.3099,
+        "irt_beta": -1.1065,
+        "item_rest_r": 0.7116
+      },
+      {
+        "item_hash": "sha256:f7dab06d01ce9fbfa4c340a1dfbe491a80b8bd374cba50d13acfdf953799b397",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 31.25,
+        "top_minus_bottom_pp": 68.75,
+        "irt_alpha": 8.3941,
+        "irt_beta": -1.1065,
+        "item_rest_r": 0.7259
+      },
+      {
+        "item_hash": "sha256:db37b0e85e7f8b8e8f221c909f7ae545a2ce6122f53ff8bdd4ef81cea505e56d",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 8.4721,
+        "irt_beta": -1.1764,
+        "item_rest_r": 0.6596
+      },
+      {
+        "item_hash": "sha256:5a4702b9d54764f8451959c22c3daaf936b47639748867469401aafb719c69c4",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 8.8913,
+        "irt_beta": -1.1756,
+        "item_rest_r": 0.6783
+      },
+      {
+        "item_hash": "sha256:c033261f3502bf0b986ab968168ba03d8e61bebf65942634b640d82dd6c6f595",
+        "domain": "Chemistry",
+        "pass_rate_all": 80.3,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 25.0,
+        "top_minus_bottom_pp": 75.0,
+        "irt_alpha": 9.0988,
+        "irt_beta": -1.0363,
+        "item_rest_r": 0.771
+      },
+      {
+        "item_hash": "sha256:c2b57e53173b9fa0a488e0401df4083253d6c63d8ebcc48711f6e895f39b34c6",
+        "domain": "Physics",
+        "pass_rate_all": 89.39,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 56.25,
+        "top_minus_bottom_pp": 43.75,
+        "irt_alpha": 9.2705,
+        "irt_beta": -1.2433,
+        "item_rest_r": 0.606
+      },
+      {
+        "item_hash": "sha256:58c7ea242736addd2f98943b9af5bf88f7a0503da3c7a6c5e46e2f2a4ea95ab3",
+        "domain": "Physics",
+        "pass_rate_all": 92.42,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 68.75,
+        "top_minus_bottom_pp": 31.25,
+        "irt_alpha": 9.2708,
+        "irt_beta": -1.3145,
+        "item_rest_r": 0.5272
+      },
+      {
+        "item_hash": "sha256:2867336e5e959a231532cc0bf6ff3661ab32cc9d54b3a416f0ecca70b3ca3659",
+        "domain": "Physics",
+        "pass_rate_all": 93.94,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 75.0,
+        "top_minus_bottom_pp": 25.0,
+        "irt_alpha": 9.3139,
+        "irt_beta": -1.3531,
+        "item_rest_r": 0.4379
+      },
+      {
+        "item_hash": "sha256:1ea38d5a84e3361df3259913c7500f56eabb2652b8243c166a60990ccd49e5bf",
+        "domain": "Physics",
+        "pass_rate_all": 75.76,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 12.5,
+        "top_minus_bottom_pp": 87.5,
+        "irt_alpha": 9.4971,
+        "irt_beta": -0.9301,
+        "item_rest_r": 0.8193
+      },
+      {
+        "item_hash": "sha256:9c9b04ba52b55ef903d5dcc4b42a8f32ed3ff7392c949b9c25294ce7007277cc",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 9.5909,
+        "irt_beta": -1.1747,
+        "item_rest_r": 0.669
+      },
+      {
+        "item_hash": "sha256:c5154f3cc70922c5974cc72cbe9e7c2a8b411b9684df52b4295828e4371d7dbc",
+        "domain": "Physics",
+        "pass_rate_all": 83.33,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 37.5,
+        "top_minus_bottom_pp": 62.5,
+        "irt_alpha": 9.6015,
+        "irt_beta": -1.1063,
+        "item_rest_r": 0.7355
+      },
+      {
+        "item_hash": "sha256:0ecd0e2544bdf45ff9414230dab1a9ea3c2e659feaa154fe135fc61ea26d3ff3",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 9.6234,
+        "irt_beta": -1.1747,
+        "item_rest_r": 0.6544
+      },
+      {
+        "item_hash": "sha256:6b6a5a4abf96971b3c5f02414974c67ab83ad4d7e84e6a1ce6a82574c65fbdda",
+        "domain": "Physics",
+        "pass_rate_all": 90.91,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 62.5,
+        "top_minus_bottom_pp": 37.5,
+        "irt_alpha": 10.5953,
+        "irt_beta": -1.2725,
+        "item_rest_r": 0.5554
+      },
+      {
+        "item_hash": "sha256:1587a024b1459288093b04887ae52aadd2842feef1bd9a102e706bf0e2d6dd18",
+        "domain": "Biology",
+        "pass_rate_all": 69.7,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 0.0,
+        "top_minus_bottom_pp": 100.0,
+        "irt_alpha": 10.7309,
+        "irt_beta": -0.7802,
+        "item_rest_r": 0.8661
+      },
+      {
+        "item_hash": "sha256:84c2853e3300d693e9192637c174a0367b6ea58bc0f919e60c5d63a2301c02fb",
+        "domain": "Physics",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 10.8636,
+        "irt_beta": -1.1741,
+        "item_rest_r": 0.6721
+      },
+      {
+        "item_hash": "sha256:64e78aed70831342a66fdd450af6812854ccb3aee87c8c2591e7247103f37c9a",
+        "domain": "Chemistry",
+        "pass_rate_all": 87.88,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 10.9003,
+        "irt_beta": -1.207,
+        "item_rest_r": 0.6479
+      },
+      {
+        "item_hash": "sha256:f2546e7d4788f34e3e2b99f4bb9d126435e582588ab8e478d2b56c7cd71bec56",
+        "domain": "Chemistry",
+        "pass_rate_all": 86.36,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 43.75,
+        "top_minus_bottom_pp": 56.25,
+        "irt_alpha": 11.1216,
+        "irt_beta": -1.1742,
+        "item_rest_r": 0.6928
+      },
+      {
+        "item_hash": "sha256:a337e210c97baa300e26782d74a13d46a542e6177aa7a34e4fe7e8c375e3aa6a",
+        "domain": "Chemistry",
+        "pass_rate_all": 87.88,
+        "pass_rate_top_quartile": 100.0,
+        "pass_rate_bottom_quartile": 50.0,
+        "top_minus_bottom_pp": 50.0,
+        "irt_alpha": 12.0,
+        "irt_beta": -1.2066,
+        "item_rest_r": 0.662
+      }
+    ],
+    "all_models": [
+      {
+        "rank": 1,
+        "model_key": "openai/gpt-5-5",
+        "raw_accuracy_pct": 92.93,
+        "n_correct": 184,
+        "n_items": 198,
+        "irt_theta": 2.4388
+      },
+      {
+        "rank": 2,
+        "model_key": "google/gemini-3-1-pro-preview",
+        "raw_accuracy_pct": 90.91,
+        "n_correct": 180,
+        "n_items": 198,
+        "irt_theta": 1.399
+      },
+      {
+        "rank": 3,
+        "model_key": "qwen/qwen3-6-plus",
+        "raw_accuracy_pct": 90.4,
+        "n_correct": 179,
+        "n_items": 198,
+        "irt_theta": 1.676
+      },
+      {
+        "rank": 4,
+        "model_key": "deepseek/deepseek-v3-2-speciale",
+        "raw_accuracy_pct": 87.88,
+        "n_correct": 174,
+        "n_items": 198,
+        "irt_theta": 1.3341
+      },
+      {
+        "rank": 5,
+        "model_key": "zai-org/glm-4-7-fp8",
+        "raw_accuracy_pct": 87.88,
+        "n_correct": 174,
+        "n_items": 198,
+        "irt_theta": 1.7709
+      },
+      {
+        "rank": 6,
+        "model_key": "moonshot/kimi-k2-5",
+        "raw_accuracy_pct": 87.37,
+        "n_correct": 173,
+        "n_items": 198,
+        "irt_theta": 1.641
+      },
+      {
+        "rank": 7,
+        "model_key": "deepseek/deepseek-v4-flash-fp8",
+        "raw_accuracy_pct": 87.37,
+        "n_correct": 173,
+        "n_items": 198,
+        "irt_theta": 1.3183
+      },
+      {
+        "rank": 8,
+        "model_key": "minimax/minimax-m2-5",
+        "raw_accuracy_pct": 85.86,
+        "n_correct": 170,
+        "n_items": 198,
+        "irt_theta": 1.2993
+      },
+      {
+        "rank": 9,
+        "model_key": "qwen/qwen3-5-35b-a3b",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 0.8623
+      },
+      {
+        "rank": 10,
+        "model_key": "qwen/qwen3-5-397b-a17b",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 1.2969
+      },
+      {
+        "rank": 11,
+        "model_key": "google/gemma-4-31b-it",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 1.2635
+      },
+      {
+        "rank": 12,
+        "model_key": "zai-org/glm-5-fp8",
+        "raw_accuracy_pct": 85.35,
+        "n_correct": 169,
+        "n_items": 198,
+        "irt_theta": 1.2507
+      },
+      {
+        "rank": 13,
+        "model_key": "anthropic/claude-opus-4-6",
+        "raw_accuracy_pct": 84.85,
+        "n_correct": 168,
+        "n_items": 198,
+        "irt_theta": 0.7907
+      },
+      {
+        "rank": 14,
+        "model_key": "qwen/qwen3-5-122b-a10b",
+        "raw_accuracy_pct": 84.85,
+        "n_correct": 168,
+        "n_items": 198,
+        "irt_theta": 1.002
+      },
+      {
+        "rank": 15,
+        "model_key": "moonshot/kimi-k2-6",
+        "raw_accuracy_pct": 84.85,
+        "n_correct": 168,
+        "n_items": 198,
+        "irt_theta": 1.0134
+      },
+      {
+        "rank": 16,
+        "model_key": "moonshot/kimi-k2-thinking",
+        "raw_accuracy_pct": 84.34,
+        "n_correct": 167,
+        "n_items": 198,
+        "irt_theta": 0.7971
+      },
+      {
+        "rank": 17,
+        "model_key": "zai-org/glm-5-1-fp8",
+        "raw_accuracy_pct": 83.33,
+        "n_correct": 165,
+        "n_items": 198,
+        "irt_theta": 1.3863
+      },
+      {
+        "rank": 18,
+        "model_key": "xiaomi/mimo-v2-flash",
+        "raw_accuracy_pct": 83.33,
+        "n_correct": 165,
+        "n_items": 198,
+        "irt_theta": 1.0123
+      },
+      {
+        "rank": 19,
+        "model_key": "stepfun/step-3-5-flash",
+        "raw_accuracy_pct": 82.83,
+        "n_correct": 164,
+        "n_items": 198,
+        "irt_theta": 1.0775
+      },
+      {
+        "rank": 20,
+        "model_key": "qwen/qwen3-6-35b-a3b",
+        "raw_accuracy_pct": 82.83,
+        "n_correct": 164,
+        "n_items": 198,
+        "irt_theta": 0.5631
+      },
+      {
+        "rank": 21,
+        "model_key": "qwen/qwen3-5-27b",
+        "raw_accuracy_pct": 81.82,
+        "n_correct": 162,
+        "n_items": 198,
+        "irt_theta": 0.6187
+      },
+      {
+        "rank": 22,
+        "model_key": "zai-org/glm-4-6-fp8",
+        "raw_accuracy_pct": 81.31,
+        "n_correct": 161,
+        "n_items": 198,
+        "irt_theta": 0.3713
+      },
+      {
+        "rank": 23,
+        "model_key": "qwen/qwen3-5-9b",
+        "raw_accuracy_pct": 81.31,
+        "n_correct": 161,
+        "n_items": 198,
+        "irt_theta": 0.3291
+      },
+      {
+        "rank": 24,
+        "model_key": "minimax/minimax-m2-1",
+        "raw_accuracy_pct": 80.81,
+        "n_correct": 160,
+        "n_items": 198,
+        "irt_theta": 0.2771
+      },
+      {
+        "rank": 25,
+        "model_key": "deepseek/deepseek-r1-0528",
+        "raw_accuracy_pct": 78.79,
+        "n_correct": 156,
+        "n_items": 198,
+        "irt_theta": 0.4581
+      },
+      {
+        "rank": 26,
+        "model_key": "openai/gpt-5-mini",
+        "raw_accuracy_pct": 78.28,
+        "n_correct": 155,
+        "n_items": 198,
+        "irt_theta": 0.2377
+      },
+      {
+        "rank": 27,
+        "model_key": "nvidia/nvidia-nemotron-3-super-120b-a12b-fp8",
+        "raw_accuracy_pct": 77.27,
+        "n_correct": 153,
+        "n_items": 198,
+        "irt_theta": 0.3383
+      },
+      {
+        "rank": 28,
+        "model_key": "qwen/qwen3-5-4b",
+        "raw_accuracy_pct": 76.77,
+        "n_correct": 152,
+        "n_items": 198,
+        "irt_theta": 0.3549
+      },
+      {
+        "rank": 29,
+        "model_key": "qwen/qwen3-next-80b-a3b-thinking",
+        "raw_accuracy_pct": 75.76,
+        "n_correct": 150,
+        "n_items": 198,
+        "irt_theta": 0.1819
+      },
+      {
+        "rank": 30,
+        "model_key": "zai-org/glm-4-7-flash",
+        "raw_accuracy_pct": 75.25,
+        "n_correct": 149,
+        "n_items": 198,
+        "irt_theta": 0.0861
+      },
+      {
+        "rank": 31,
+        "model_key": "qwen/qwen3-vl-235b-a22b-thinking-fp8",
+        "raw_accuracy_pct": 74.75,
+        "n_correct": 148,
+        "n_items": 198,
+        "irt_theta": 0.1247
+      },
+      {
+        "rank": 32,
+        "model_key": "deepseek/deepseek-v3-1-terminus",
+        "raw_accuracy_pct": 74.24,
+        "n_correct": 147,
+        "n_items": 198,
+        "irt_theta": -0.0334
+      },
+      {
+        "rank": 33,
+        "model_key": "deepseek/deepseek-v3-2",
+        "raw_accuracy_pct": 74.24,
+        "n_correct": 147,
+        "n_items": 198,
+        "irt_theta": 0.0646
+      },
+      {
+        "rank": 34,
+        "model_key": "qwen/qwen3-30b-a3b-thinking-2507",
+        "raw_accuracy_pct": 72.22,
+        "n_correct": 143,
+        "n_items": 198,
+        "irt_theta": -0.1255
+      },
+      {
+        "rank": 35,
+        "model_key": "zai-org/glm-4-5-air",
+        "raw_accuracy_pct": 71.72,
+        "n_correct": 142,
+        "n_items": 198,
+        "irt_theta": -0.0659
+      },
+      {
+        "rank": 36,
+        "model_key": "openai/gpt-5-nano",
+        "raw_accuracy_pct": 69.7,
+        "n_correct": 138,
+        "n_items": 198,
+        "irt_theta": -0.3426
+      },
+      {
+        "rank": 37,
+        "model_key": "deepseek/deepseek-v4-pro",
+        "raw_accuracy_pct": 69.19,
+        "n_correct": 137,
+        "n_items": 198,
+        "irt_theta": -0.3102
+      },
+      {
+        "rank": 38,
+        "model_key": "google/gemma-4-26b-a4b-it",
+        "raw_accuracy_pct": 67.68,
+        "n_correct": 134,
+        "n_items": 198,
+        "irt_theta": -0.2786
+      },
+      {
+        "rank": 39,
+        "model_key": "mistral/mistral-large-3-675b-instruct-2512",
+        "raw_accuracy_pct": 67.17,
+        "n_correct": 133,
+        "n_items": 198,
+        "irt_theta": -0.4876
+      },
+      {
+        "rank": 40,
+        "model_key": "cohere/command-a-reasoning-08-2025",
+        "raw_accuracy_pct": 66.67,
+        "n_correct": 132,
+        "n_items": 198,
+        "irt_theta": -0.5211
+      },
+      {
+        "rank": 41,
+        "model_key": "llm360/k2-v2-instruct",
+        "raw_accuracy_pct": 65.66,
+        "n_correct": 130,
+        "n_items": 198,
+        "irt_theta": -0.4858
+      },
+      {
+        "rank": 42,
+        "model_key": "openai/gpt-oss-120b",
+        "raw_accuracy_pct": 63.13,
+        "n_correct": 125,
+        "n_items": 198,
+        "irt_theta": -0.4536
+      },
+      {
+        "rank": 43,
+        "model_key": "openai/gpt-oss-20b",
+        "raw_accuracy_pct": 58.59,
+        "n_correct": 116,
+        "n_items": 198,
+        "irt_theta": -0.7024
+      },
+      {
+        "rank": 44,
+        "model_key": "mistral/mistral-small-4-119b-2603",
+        "raw_accuracy_pct": 57.58,
+        "n_correct": 114,
+        "n_items": 198,
+        "irt_theta": -0.7291
+      },
+      {
+        "rank": 45,
+        "model_key": "allenai/olmo-3-1-32b-think",
+        "raw_accuracy_pct": 57.07,
+        "n_correct": 113,
+        "n_items": 198,
+        "irt_theta": -0.7021
+      },
+      {
+        "rank": 46,
+        "model_key": "google/gemma-4-e4b-it",
+        "raw_accuracy_pct": 57.07,
+        "n_correct": 113,
+        "n_items": 198,
+        "irt_theta": -0.7314
+      },
+      {
+        "rank": 47,
+        "model_key": "meta/llama-4-maverick-17b-128e-instruct-fp8",
+        "raw_accuracy_pct": 53.03,
+        "n_correct": 105,
+        "n_items": 198,
+        "irt_theta": -0.7657
+      },
+      {
+        "rank": 48,
+        "model_key": "meta/llama-3-3-70b-instruct",
+        "raw_accuracy_pct": 51.52,
+        "n_correct": 102,
+        "n_items": 198,
+        "irt_theta": -0.9429
+      },
+      {
+        "rank": 49,
+        "model_key": "cohere/c4ai-command-a-03-2025",
+        "raw_accuracy_pct": 50.51,
+        "n_correct": 100,
+        "n_items": 198,
+        "irt_theta": -0.9202
+      },
+      {
+        "rank": 50,
+        "model_key": "meta/llama-4-scout-17b-16e-instruct",
+        "raw_accuracy_pct": 46.46,
+        "n_correct": 92,
+        "n_items": 198,
+        "irt_theta": -0.8861
+      },
+      {
+        "rank": 51,
+        "model_key": "qwen/qwen3-5-2b",
+        "raw_accuracy_pct": 44.95,
+        "n_correct": 89,
+        "n_items": 198,
+        "irt_theta": -0.9665
+      },
+      {
+        "rank": 52,
+        "model_key": "google/gemma-4-e2b-it",
+        "raw_accuracy_pct": 43.43,
+        "n_correct": 86,
+        "n_items": 198,
+        "irt_theta": -0.9575
+      },
+      {
+        "rank": 53,
+        "model_key": "google/gemma-3-27b-it",
+        "raw_accuracy_pct": 41.41,
+        "n_correct": 82,
+        "n_items": 198,
+        "irt_theta": -0.9958
+      },
+      {
+        "rank": 54,
+        "model_key": "google/gemma-2-27b-it",
+        "raw_accuracy_pct": 40.91,
+        "n_correct": 81,
+        "n_items": 198,
+        "irt_theta": -1.0337
+      },
+      {
+        "rank": 55,
+        "model_key": "google/gemma-2-9b-it",
+        "raw_accuracy_pct": 39.39,
+        "n_correct": 78,
+        "n_items": 198,
+        "irt_theta": -1.0773
+      },
+      {
+        "rank": 56,
+        "model_key": "google/gemma-3-4b-it",
+        "raw_accuracy_pct": 36.87,
+        "n_correct": 73,
+        "n_items": 198,
+        "irt_theta": -1.2315
+      },
+      {
+        "rank": 57,
+        "model_key": "cohere/c4ai-command-r-plus-08-2024",
+        "raw_accuracy_pct": 34.34,
+        "n_correct": 68,
+        "n_items": 198,
+        "irt_theta": -1.1863
+      },
+      {
+        "rank": 58,
+        "model_key": "google/gemma-3-12b-it",
+        "raw_accuracy_pct": 33.84,
+        "n_correct": 67,
+        "n_items": 198,
+        "irt_theta": -1.1645
+      },
+      {
+        "rank": 59,
+        "model_key": "cohere/tiny-aya-global",
+        "raw_accuracy_pct": 28.28,
+        "n_correct": 56,
+        "n_items": 198,
+        "irt_theta": -1.3158
+      },
+      {
+        "rank": 60,
+        "model_key": "cohere/c4ai-command-r-08-2024",
+        "raw_accuracy_pct": 26.77,
+        "n_correct": 53,
+        "n_items": 198,
+        "irt_theta": -1.2686
+      },
+      {
+        "rank": 61,
+        "model_key": "cohere/c4ai-command-r7b-12-2024",
+        "raw_accuracy_pct": 26.77,
+        "n_correct": 53,
+        "n_items": 198,
+        "irt_theta": -1.2766
+      },
+      {
+        "rank": 62,
+        "model_key": "meta/meta-llama-3-1-8b-instruct",
+        "raw_accuracy_pct": 24.75,
+        "n_correct": 49,
+        "n_items": 198,
+        "irt_theta": -1.301
+      },
+      {
+        "rank": 63,
+        "model_key": "google/gemma-3-1b-it",
+        "raw_accuracy_pct": 24.75,
+        "n_correct": 49,
+        "n_items": 198,
+        "irt_theta": -1.3882
+      },
+      {
+        "rank": 64,
+        "model_key": "google/gemma-2-2b-it",
+        "raw_accuracy_pct": 23.74,
+        "n_correct": 47,
+        "n_items": 198,
+        "irt_theta": -1.2882
+      },
+      {
+        "rank": 65,
+        "model_key": "qwen/qwen3-5-0-8b",
+        "raw_accuracy_pct": 21.72,
+        "n_correct": 43,
+        "n_items": 198,
+        "irt_theta": -1.2941
+      },
+      {
+        "rank": 66,
+        "model_key": "meta/llama-3-2-1b-instruct",
+        "raw_accuracy_pct": 18.69,
+        "n_correct": 37,
+        "n_items": 198,
+        "irt_theta": -1.4057
+      }
+    ],
+    "file_manifest": [
+      {
+        "model_key": "allenai/olmo-3-1-32b-think",
+        "path": "data/gpqa-diamond/allenai/olmo-3-1-32b-think/144e212f-8061-4a2a-94f5-208548645cfc_samples.jsonl",
+        "size_bytes": 576240,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "anthropic/claude-opus-4-6",
+        "path": "data/gpqa-diamond/anthropic/claude-opus-4-6/f168b530-610b-4c82-8def-187df3f84b96_samples.jsonl",
+        "size_bytes": 914691,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/c4ai-command-a-03-2025",
+        "path": "data/gpqa-diamond/cohere/c4ai-command-a-03-2025/b27740dc-a017-4738-8dd0-c18973b61d9e_samples.jsonl",
+        "size_bytes": 894844,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/c4ai-command-r-08-2024",
+        "path": "data/gpqa-diamond/cohere/c4ai-command-r-08-2024/9a17fcf2-ee22-4a4f-b992-0d07290a56fc_samples.jsonl",
+        "size_bytes": 543586,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/c4ai-command-r-plus-08-2024",
+        "path": "data/gpqa-diamond/cohere/c4ai-command-r-plus-08-2024/af03cc06-a493-48b7-a049-61d9b690c8f3_samples.jsonl",
+        "size_bytes": 501727,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/c4ai-command-r7b-12-2024",
+        "path": "data/gpqa-diamond/cohere/c4ai-command-r7b-12-2024/691d4ef0-94b0-47e2-a7c9-b85f1bdc625b_samples.jsonl",
+        "size_bytes": 808475,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/command-a-reasoning-08-2025",
+        "path": "data/gpqa-diamond/cohere/command-a-reasoning-08-2025/1f8abcba-95f4-4f60-bdeb-32a35799a7a8_samples.jsonl",
+        "size_bytes": 5419137,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "cohere/tiny-aya-global",
+        "path": "data/gpqa-diamond/cohere/tiny-aya-global/0b5bf7f7-df84-4ef0-a46e-b2de6eab325c_samples.jsonl",
+        "size_bytes": 1426675,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-r1-0528",
+        "path": "data/gpqa-diamond/deepseek/deepseek-r1-0528/a1dd2ea2-f092-423e-bc53-04c2fba5948d_samples.jsonl",
+        "size_bytes": 762801,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-v3-1-terminus",
+        "path": "data/gpqa-diamond/deepseek/deepseek-v3-1-terminus/f3b076c8-a51d-4c88-b86e-652f7c74f5b3_samples.jsonl",
+        "size_bytes": 1130718,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-v3-2",
+        "path": "data/gpqa-diamond/deepseek/deepseek-v3-2/210bba66-df9b-4487-b4f3-2df003adf6b2_samples.jsonl",
+        "size_bytes": 1175488,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-v3-2-speciale",
+        "path": "data/gpqa-diamond/deepseek/deepseek-v3-2-speciale/fdb5b746-fb7d-43d8-8573-f389b06fc7d6_samples.jsonl",
+        "size_bytes": 10923808,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-v4-flash-fp8",
+        "path": "data/gpqa-diamond/deepseek/deepseek-v4-flash-fp8/807744e8-c599-4280-87ad-00de0696df4d_samples.jsonl",
+        "size_bytes": 683873,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "deepseek/deepseek-v4-pro",
+        "path": "data/gpqa-diamond/deepseek/deepseek-v4-pro/8410ea2e-79ad-468f-872d-542d813803e8_samples.jsonl",
+        "size_bytes": 673596,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemini-3-1-pro-preview",
+        "path": "data/gpqa-diamond/google/gemini-3-1-pro-preview/a5cc95ea-b47c-4de7-bf79-385a7799ce2c_samples.jsonl",
+        "size_bytes": 864303,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-2-27b-it",
+        "path": "data/gpqa-diamond/google/gemma-2-27b-it/d31ebd82-94b8-4d63-be48-0e511171e541_samples.jsonl",
+        "size_bytes": 618645,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-2-2b-it",
+        "path": "data/gpqa-diamond/google/gemma-2-2b-it/da9c93a1-831c-4301-a3d7-5be0c52500b6_samples.jsonl",
+        "size_bytes": 798193,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-2-9b-it",
+        "path": "data/gpqa-diamond/google/gemma-2-9b-it/fa6e9636-e164-4b2f-964d-70375f57b547_samples.jsonl",
+        "size_bytes": 599403,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-3-12b-it",
+        "path": "data/gpqa-diamond/google/gemma-3-12b-it/34c3c055-42ae-4e43-afbe-1b9eb7234c76_samples.jsonl",
+        "size_bytes": 911878,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-3-1b-it",
+        "path": "data/gpqa-diamond/google/gemma-3-1b-it/56cad6e2-2b5e-4782-b947-48e4e7e8c78b_samples.jsonl",
+        "size_bytes": 541953,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-3-27b-it",
+        "path": "data/gpqa-diamond/google/gemma-3-27b-it/bfd80231-262a-4ec1-b46b-294739ae65cc_samples.jsonl",
+        "size_bytes": 870703,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-3-4b-it",
+        "path": "data/gpqa-diamond/google/gemma-3-4b-it/7137a16e-89a7-4188-bb8c-7571b42cfe53_samples.jsonl",
+        "size_bytes": 849071,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-4-26b-a4b-it",
+        "path": "data/gpqa-diamond/google/gemma-4-26b-a4b-it/e545ce18-a1c3-4df0-ad9f-32996807fe88_samples.jsonl",
+        "size_bytes": 769086,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-4-31b-it",
+        "path": "data/gpqa-diamond/google/gemma-4-31b-it/1daa0e12-50aa-4bd9-84a5-a1b8e4afee2c_samples.jsonl",
+        "size_bytes": 864093,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-4-e2b-it",
+        "path": "data/gpqa-diamond/google/gemma-4-e2b-it/27155471-5253-424f-8f80-19c3ed788765_samples.jsonl",
+        "size_bytes": 807541,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "google/gemma-4-e4b-it",
+        "path": "data/gpqa-diamond/google/gemma-4-e4b-it/4493de12-a840-4946-8193-615ded5a17ec_samples.jsonl",
+        "size_bytes": 879826,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "llm360/k2-v2-instruct",
+        "path": "data/gpqa-diamond/llm360/k2-v2-instruct/a1ceb877-0159-470e-8e0d-3a31c6d8d7a5_samples.jsonl",
+        "size_bytes": 1704995,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "meta/llama-3-2-1b-instruct",
+        "path": "data/gpqa-diamond/meta/llama-3-2-1b-instruct/aaad0db3-7c5b-4834-a1a2-d96624bdd003_samples.jsonl",
+        "size_bytes": 1785455,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "meta/llama-3-3-70b-instruct",
+        "path": "data/gpqa-diamond/meta/llama-3-3-70b-instruct/448b1084-4794-44f8-b895-d76737e71c5d_samples.jsonl",
+        "size_bytes": 1127269,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "meta/llama-4-maverick-17b-128e-instruct-fp8",
+        "path": "data/gpqa-diamond/meta/llama-4-maverick-17b-128e-instruct-fp8/0d73e6c4-a2db-4da9-9dcd-69cff8ad8b77_samples.jsonl",
+        "size_bytes": 1090767,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "meta/llama-4-scout-17b-16e-instruct",
+        "path": "data/gpqa-diamond/meta/llama-4-scout-17b-16e-instruct/4eb49217-c927-406a-b3e2-121a5459c72d_samples.jsonl",
+        "size_bytes": 1227076,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "meta/meta-llama-3-1-8b-instruct",
+        "path": "data/gpqa-diamond/meta/meta-llama-3-1-8b-instruct/0c4ebfd6-e4fd-4a81-9f8f-cf7a7b03ed92_samples.jsonl",
+        "size_bytes": 3231152,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "minimax/minimax-m2-1",
+        "path": "data/gpqa-diamond/minimax/minimax-m2-1/087b0dc6-3c87-4f40-8458-16f19de92200_samples.jsonl",
+        "size_bytes": 723131,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "minimax/minimax-m2-5",
+        "path": "data/gpqa-diamond/minimax/minimax-m2-5/84428834-aaf9-476e-98a7-a7bed8825b83_samples.jsonl",
+        "size_bytes": 466616,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "mistral/mistral-large-3-675b-instruct-2512",
+        "path": "data/gpqa-diamond/mistral/mistral-large-3-675b-instruct-2512/ab27bc25-70da-4788-bdb0-aafac3ceeab4_samples.jsonl",
+        "size_bytes": 964172,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "mistral/mistral-small-4-119b-2603",
+        "path": "data/gpqa-diamond/mistral/mistral-small-4-119b-2603/1fa9fde1-646c-487e-866a-0105adc7eb0a_samples.jsonl",
+        "size_bytes": 814063,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "moonshot/kimi-k2-5",
+        "path": "data/gpqa-diamond/moonshot/kimi-k2-5/5c4b9bd9-14db-4c11-bf99-9661461459f6_samples.jsonl",
+        "size_bytes": 674404,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "moonshot/kimi-k2-6",
+        "path": "data/gpqa-diamond/moonshot/kimi-k2-6/344a8f10-3d27-4efd-a06f-00f76e0afb63_samples.jsonl",
+        "size_bytes": 646502,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "moonshot/kimi-k2-thinking",
+        "path": "data/gpqa-diamond/moonshot/kimi-k2-thinking/07be0261-ad71-4bf2-bccd-3a9792f4e8b4_samples.jsonl",
+        "size_bytes": 549185,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "nvidia/nvidia-nemotron-3-super-120b-a12b-fp8",
+        "path": "data/gpqa-diamond/nvidia/nvidia-nemotron-3-super-120b-a12b-fp8/bd1fe04f-7d58-4045-be60-7150500d537f_samples.jsonl",
+        "size_bytes": 561010,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "openai/gpt-5-5",
+        "path": "data/gpqa-diamond/openai/gpt-5-5/0542bff5-1df3-4083-8bec-ee34d9854dcf_samples.jsonl",
+        "size_bytes": 516094,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "openai/gpt-5-mini",
+        "path": "data/gpqa-diamond/openai/gpt-5-mini/852b21f5-8110-4888-8bd0-328b23aa3d2c_samples.jsonl",
+        "size_bytes": 508785,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "openai/gpt-5-nano",
+        "path": "data/gpqa-diamond/openai/gpt-5-nano/c21cd201-5797-45e8-bf8a-4d9267853709_samples.jsonl",
+        "size_bytes": 482286,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "openai/gpt-oss-120b",
+        "path": "data/gpqa-diamond/openai/gpt-oss-120b/b13cc914-83f6-4a1e-bcd5-4d8ca3b2c28d_samples.jsonl",
+        "size_bytes": 459751,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "openai/gpt-oss-20b",
+        "path": "data/gpqa-diamond/openai/gpt-oss-20b/6fc3630c-36f0-4ba9-9f34-3c9f73dec76a_samples.jsonl",
+        "size_bytes": 515996,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-30b-a3b-thinking-2507",
+        "path": "data/gpqa-diamond/qwen/qwen3-30b-a3b-thinking-2507/4b02c12c-3f7b-45c8-b746-c590860a7a36_samples.jsonl",
+        "size_bytes": 870453,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-0-8b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-0-8b/39d5ecea-51bd-4fc3-9b0a-770baeb7ceec_samples.jsonl",
+        "size_bytes": 22935255,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-122b-a10b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-122b-a10b/5860f5bd-926e-4ece-bc87-a1af551a6280_samples.jsonl",
+        "size_bytes": 923901,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-27b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-27b/5ba4cf19-18b3-4d08-bad0-ef29422cb18a_samples.jsonl",
+        "size_bytes": 922297,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-2b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-2b/9ab3daf6-462a-47bc-8061-1e2222bffa3d_samples.jsonl",
+        "size_bytes": 9936119,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-35b-a3b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-35b-a3b/e675e8b1-162d-4f07-9f01-baef2cb8e59c_samples.jsonl",
+        "size_bytes": 917993,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-397b-a17b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-397b-a17b/f7b97f5b-18de-427b-af81-10c789cae20c_samples.jsonl",
+        "size_bytes": 913797,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-4b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-4b/8d1bd201-3319-4565-b1c6-edb0435ef0a8_samples.jsonl",
+        "size_bytes": 901299,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-5-9b",
+        "path": "data/gpqa-diamond/qwen/qwen3-5-9b/d18b0225-9281-4a24-92a8-99a91aa81f92_samples.jsonl",
+        "size_bytes": 910977,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-6-35b-a3b",
+        "path": "data/gpqa-diamond/qwen/qwen3-6-35b-a3b/ee768800-721e-491e-bf10-0a0df91d9385_samples.jsonl",
+        "size_bytes": 777457,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-6-plus",
+        "path": "data/gpqa-diamond/qwen/qwen3-6-plus/8733aa41-f435-4452-a864-00fbe153d8c6_samples.jsonl",
+        "size_bytes": 862722,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-next-80b-a3b-thinking",
+        "path": "data/gpqa-diamond/qwen/qwen3-next-80b-a3b-thinking/4054db1e-fdbb-4ee4-a890-c6503fade2fc_samples.jsonl",
+        "size_bytes": 1787713,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "qwen/qwen3-vl-235b-a22b-thinking-fp8",
+        "path": "data/gpqa-diamond/qwen/qwen3-vl-235b-a22b-thinking-fp8/41ef095a-27fc-475e-8eb2-6ff7ab72334c_samples.jsonl",
+        "size_bytes": 865044,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "stepfun/step-3-5-flash",
+        "path": "data/gpqa-diamond/stepfun/step-3-5-flash/a26d79c1-4b94-4d76-88ee-1346f882bf68_samples.jsonl",
+        "size_bytes": 508853,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "xiaomi/mimo-v2-flash",
+        "path": "data/gpqa-diamond/xiaomi/mimo-v2-flash/3622b785-41c0-4a96-b867-5bde46851587_samples.jsonl",
+        "size_bytes": 524136,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-4-5-air",
+        "path": "data/gpqa-diamond/zai-org/glm-4-5-air/9c7740fd-9cad-445c-9681-eb576e2a110e_samples.jsonl",
+        "size_bytes": 767898,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-4-6-fp8",
+        "path": "data/gpqa-diamond/zai-org/glm-4-6-fp8/7e18ad63-4a0a-4d9d-a4ec-40b683b42981_samples.jsonl",
+        "size_bytes": 506234,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-4-7-flash",
+        "path": "data/gpqa-diamond/zai-org/glm-4-7-flash/d0f36aff-39bf-433a-9d8f-3d343da57f45_samples.jsonl",
+        "size_bytes": 478969,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-4-7-fp8",
+        "path": "data/gpqa-diamond/zai-org/glm-4-7-fp8/97faabc6-a7ca-4cad-8d29-307103287d91_samples.jsonl",
+        "size_bytes": 467250,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-5-1-fp8",
+        "path": "data/gpqa-diamond/zai-org/glm-5-1-fp8/522348c0-d242-4517-b97c-4e55c4261882_samples.jsonl",
+        "size_bytes": 503929,
+        "n_rows": 198,
+        "n_unique_items": 198
+      },
+      {
+        "model_key": "zai-org/glm-5-fp8",
+        "path": "data/gpqa-diamond/zai-org/glm-5-fp8/8a87d622-4abb-48a7-8ac3-594e31a85525_samples.jsonl",
+        "size_bytes": 530040,
+        "n_rows": 198,
+        "n_unique_items": 198
+      }
+    ]
+  },
+  "mmlu_pro_14_models": {
+    "benchmark": "MMLU-Pro",
+    "source_dataset": "evaleval/EEE_datastore",
+    "source_commit_sha": "f3886fdaf954b581475c80254cd6fbf396f85e4f",
+    "source_license": "MIT",
+    "overlay_cohort_sha256": "23efab3f2d67d194d311bff664faf2e0cc9c8c4f5d5c33e6feea831e1e1198c8",
+    "trailing_space_gold_qids_count": 137,
+    "strict_200_unshuffled_reference_parity": true,
+    "reference_parity_per_model": {
+      "anthropic/claude-3-7-sonnet-20250219": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "deepseek/deepseek-chat": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "google/gemini-2.0-flash-001": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "grok/grok-2-1212": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "meta-llama/llama-3.2-90b-vision-instruct": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "meta-llama/llama-3.3-70b-instruct": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "mistral/mistral-large-latest": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "mistral/mistral-small-latest": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "openai/gpt-4o-2024-08-06": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "openai/gpt-4o-mini-2024-07-18": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "openai/o1-mini-2024-09-12": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "openai/o3-mini-2025-01-31": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "openai/o4-mini-2025-04-16": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "qwen/qwen-2.5-vl-72b-instruct": {
+        "matched": 200,
+        "mismatched": 0,
+        "missing": 0
+      }
+    },
+    "n_models": 14,
+    "n_common_items": 12029,
+    "total_model_item_judgments": 168406,
+    "rank_stability_ht": {
+      "raw_vs_rekey_kendall_tau": 0.978,
+      "raw_vs_rekey_spearman_rho": 0.9956,
+      "raw_vs_clean_kendall_tau": 0.978,
+      "raw_vs_clean_spearman_rho": 0.9956,
+      "rank_swaps_raw_vs_clean": [
+        {
+          "model_key": "meta-llama/llama-3.3-70b-instruct",
+          "rank_ht_raw": 9,
+          "rank_ht_clean": 8,
+          "delta": 1
+        },
+        {
+          "model_key": "openai/gpt-4o-2024-08-06",
+          "rank_ht_raw": 8,
+          "rank_ht_clean": 9,
+          "delta": -1
+        }
+      ]
+    },
+    "models_stratified_200": [
+      {
+        "model_key": "openai/o4-mini-2025-04-16",
+        "full_12032_raw_pct": 82.74,
+        "full_12032_hits": 9954,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 90.51,
+        "sample_200_raw_pct": 71.5,
+        "sample_200_rekey_only_pct": 75.5,
+        "sample_200_rekey_delta_pp": 4.0,
+        "sample_200_rekey_ci95_clustered": [
+          1.3949,
+          6.6051
+        ],
+        "sample_200_rekey_p_clustered": 0.00396,
+        "sample_200_rekey_p_mcnemar": 0.007812,
+        "rekey_flips_pos": 8,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 85.91,
+        "unweighted_clean_minus_raw_pp": 14.41,
+        "ht_raw_pct": 82.1,
+        "ht_rekey_only_pct": 84.21,
+        "ht_rekey_delta_pp": 2.11,
+        "ht_clean_pct": 90.21,
+        "ht_clean_delta_pp": 8.11,
+        "rank_ht_raw": 1,
+        "rank_ht_rekey": 1,
+        "rank_ht_clean": 1
+      },
+      {
+        "model_key": "openai/o3-mini-2025-01-31",
+        "full_12032_raw_pct": 79.15,
+        "full_12032_hits": 9522,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 91.24,
+        "sample_200_raw_pct": 68.5,
+        "sample_200_rekey_only_pct": 72.0,
+        "sample_200_rekey_delta_pp": 3.5,
+        "sample_200_rekey_ci95_clustered": [
+          1.388,
+          5.612
+        ],
+        "sample_200_rekey_p_clustered": 0.002109,
+        "sample_200_rekey_p_mcnemar": 0.015625,
+        "rekey_flips_pos": 7,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 83.89,
+        "unweighted_clean_minus_raw_pp": 15.39,
+        "ht_raw_pct": 80.58,
+        "ht_rekey_only_pct": 82.54,
+        "ht_rekey_delta_pp": 1.96,
+        "ht_clean_pct": 90.18,
+        "ht_clean_delta_pp": 9.59,
+        "rank_ht_raw": 2,
+        "rank_ht_rekey": 2,
+        "rank_ht_clean": 2
+      },
+      {
+        "model_key": "google/gemini-2.0-flash-001",
+        "full_12032_raw_pct": 78.11,
+        "full_12032_hits": 9398,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 87.59,
+        "sample_200_raw_pct": 63.0,
+        "sample_200_rekey_only_pct": 66.5,
+        "sample_200_rekey_delta_pp": 3.5,
+        "sample_200_rekey_ci95_clustered": [
+          0.8639,
+          6.1361
+        ],
+        "sample_200_rekey_p_clustered": 0.011164,
+        "sample_200_rekey_p_mcnemar": 0.015625,
+        "rekey_flips_pos": 7,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 77.18,
+        "unweighted_clean_minus_raw_pp": 14.18,
+        "ht_raw_pct": 80.03,
+        "ht_rekey_only_pct": 81.77,
+        "ht_rekey_delta_pp": 1.74,
+        "ht_clean_pct": 89.21,
+        "ht_clean_delta_pp": 9.18,
+        "rank_ht_raw": 3,
+        "rank_ht_rekey": 3,
+        "rank_ht_clean": 3
+      },
+      {
+        "model_key": "anthropic/claude-3-7-sonnet-20250219",
+        "full_12032_raw_pct": 80.91,
+        "full_12032_hits": 9734,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 89.05,
+        "sample_200_raw_pct": 67.0,
+        "sample_200_rekey_only_pct": 71.0,
+        "sample_200_rekey_delta_pp": 4.0,
+        "sample_200_rekey_ci95_clustered": [
+          1.3949,
+          6.6051
+        ],
+        "sample_200_rekey_p_clustered": 0.00396,
+        "sample_200_rekey_p_mcnemar": 0.007812,
+        "rekey_flips_pos": 8,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 81.21,
+        "unweighted_clean_minus_raw_pp": 14.21,
+        "ht_raw_pct": 79.32,
+        "ht_rekey_only_pct": 81.43,
+        "ht_rekey_delta_pp": 2.11,
+        "ht_clean_pct": 87.54,
+        "ht_clean_delta_pp": 8.22,
+        "rank_ht_raw": 4,
+        "rank_ht_rekey": 4,
+        "rank_ht_clean": 4
+      },
+      {
+        "model_key": "deepseek/deepseek-chat",
+        "full_12032_raw_pct": 74.66,
+        "full_12032_hits": 8982,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 80.29,
+        "sample_200_raw_pct": 59.0,
+        "sample_200_rekey_only_pct": 62.5,
+        "sample_200_rekey_delta_pp": 3.5,
+        "sample_200_rekey_ci95_clustered": [
+          1.388,
+          5.612
+        ],
+        "sample_200_rekey_p_clustered": 0.002109,
+        "sample_200_rekey_p_mcnemar": 0.015625,
+        "rekey_flips_pos": 7,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 71.81,
+        "unweighted_clean_minus_raw_pp": 12.81,
+        "ht_raw_pct": 74.49,
+        "ht_rekey_only_pct": 76.45,
+        "ht_rekey_delta_pp": 1.96,
+        "ht_clean_pct": 83.86,
+        "ht_clean_delta_pp": 9.37,
+        "rank_ht_raw": 5,
+        "rank_ht_rekey": 5,
+        "rank_ht_clean": 5
+      },
+      {
+        "model_key": "grok/grok-2-1212",
+        "full_12032_raw_pct": 74.12,
+        "full_12032_hits": 8917,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 82.48,
+        "sample_200_raw_pct": 60.0,
+        "sample_200_rekey_only_pct": 63.5,
+        "sample_200_rekey_delta_pp": 3.5,
+        "sample_200_rekey_ci95_clustered": [
+          1.388,
+          5.612
+        ],
+        "sample_200_rekey_p_clustered": 0.002109,
+        "sample_200_rekey_p_mcnemar": 0.015625,
+        "rekey_flips_pos": 7,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 72.48,
+        "unweighted_clean_minus_raw_pp": 12.48,
+        "ht_raw_pct": 74.27,
+        "ht_rekey_only_pct": 76.23,
+        "ht_rekey_delta_pp": 1.96,
+        "ht_clean_pct": 82.62,
+        "ht_clean_delta_pp": 8.35,
+        "rank_ht_raw": 6,
+        "rank_ht_rekey": 6,
+        "rank_ht_clean": 6
+      },
+      {
+        "model_key": "openai/o1-mini-2024-09-12",
+        "full_12032_raw_pct": 74.18,
+        "full_12032_hits": 8925,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 89.78,
+        "sample_200_raw_pct": 58.0,
+        "sample_200_rekey_only_pct": 60.0,
+        "sample_200_rekey_delta_pp": 2.0,
+        "sample_200_rekey_ci95_clustered": [
+          -0.3395,
+          4.3395
+        ],
+        "sample_200_rekey_p_clustered": 0.09076,
+        "sample_200_rekey_p_mcnemar": 0.21875,
+        "rekey_flips_pos": 5,
+        "rekey_flips_neg": 1,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 69.8,
+        "unweighted_clean_minus_raw_pp": 11.8,
+        "ht_raw_pct": 72.38,
+        "ht_rekey_only_pct": 73.74,
+        "ht_rekey_delta_pp": 1.36,
+        "ht_clean_pct": 81.01,
+        "ht_clean_delta_pp": 8.63,
+        "rank_ht_raw": 7,
+        "rank_ht_rekey": 8,
+        "rank_ht_clean": 7
+      },
+      {
+        "model_key": "openai/gpt-4o-2024-08-06",
+        "full_12032_raw_pct": 73.77,
+        "full_12032_hits": 8875,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 76.64,
+        "sample_200_raw_pct": 58.5,
+        "sample_200_rekey_only_pct": 62.5,
+        "sample_200_rekey_delta_pp": 4.0,
+        "sample_200_rekey_ci95_clustered": [
+          1.3949,
+          6.6051
+        ],
+        "sample_200_rekey_p_clustered": 0.00396,
+        "sample_200_rekey_p_mcnemar": 0.007812,
+        "rekey_flips_pos": 8,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 69.8,
+        "unweighted_clean_minus_raw_pp": 11.3,
+        "ht_raw_pct": 71.96,
+        "ht_rekey_only_pct": 74.07,
+        "ht_rekey_delta_pp": 2.11,
+        "ht_clean_pct": 78.27,
+        "ht_clean_delta_pp": 6.31,
+        "rank_ht_raw": 8,
+        "rank_ht_rekey": 7,
+        "rank_ht_clean": 9
+      },
+      {
+        "model_key": "meta-llama/llama-3.3-70b-instruct",
+        "full_12032_raw_pct": 70.97,
+        "full_12032_hits": 8538,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 81.02,
+        "sample_200_raw_pct": 56.5,
+        "sample_200_rekey_only_pct": 59.5,
+        "sample_200_rekey_delta_pp": 3.0,
+        "sample_200_rekey_ci95_clustered": [
+          0.9204,
+          5.0796
+        ],
+        "sample_200_rekey_p_clustered": 0.006338,
+        "sample_200_rekey_p_mcnemar": 0.03125,
+        "rekey_flips_pos": 6,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 1,
+        "clean_149_pct": 67.79,
+        "unweighted_clean_minus_raw_pp": 11.29,
+        "ht_raw_pct": 71.48,
+        "ht_rekey_only_pct": 73.07,
+        "ht_rekey_delta_pp": 1.59,
+        "ht_clean_pct": 78.87,
+        "ht_clean_delta_pp": 7.39,
+        "rank_ht_raw": 9,
+        "rank_ht_rekey": 9,
+        "rank_ht_clean": 8
+      },
+      {
+        "model_key": "mistral/mistral-large-latest",
+        "full_12032_raw_pct": 69.86,
+        "full_12032_hits": 8405,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 75.91,
+        "sample_200_raw_pct": 53.0,
+        "sample_200_rekey_only_pct": 56.5,
+        "sample_200_rekey_delta_pp": 3.5,
+        "sample_200_rekey_ci95_clustered": [
+          0.893,
+          6.107
+        ],
+        "sample_200_rekey_p_clustered": 0.010387,
+        "sample_200_rekey_p_mcnemar": 0.015625,
+        "rekey_flips_pos": 7,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 64.43,
+        "unweighted_clean_minus_raw_pp": 11.43,
+        "ht_raw_pct": 67.91,
+        "ht_rekey_only_pct": 69.73,
+        "ht_rekey_delta_pp": 1.81,
+        "ht_clean_pct": 75.43,
+        "ht_clean_delta_pp": 7.52,
+        "rank_ht_raw": 10,
+        "rank_ht_rekey": 10,
+        "rank_ht_clean": 10
+      },
+      {
+        "model_key": "qwen/qwen-2.5-vl-72b-instruct",
+        "full_12032_raw_pct": 64.94,
+        "full_12032_hits": 7813,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 73.72,
+        "sample_200_raw_pct": 45.5,
+        "sample_200_rekey_only_pct": 47.5,
+        "sample_200_rekey_delta_pp": 2.0,
+        "sample_200_rekey_ci95_clustered": [
+          -0.3395,
+          4.3395
+        ],
+        "sample_200_rekey_p_clustered": 0.09076,
+        "sample_200_rekey_p_mcnemar": 0.21875,
+        "rekey_flips_pos": 5,
+        "rekey_flips_neg": 1,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 55.7,
+        "unweighted_clean_minus_raw_pp": 10.2,
+        "ht_raw_pct": 62.13,
+        "ht_rekey_only_pct": 63.49,
+        "ht_rekey_delta_pp": 1.36,
+        "ht_clean_pct": 69.62,
+        "ht_clean_delta_pp": 7.49,
+        "rank_ht_raw": 11,
+        "rank_ht_rekey": 11,
+        "rank_ht_clean": 11
+      },
+      {
+        "model_key": "mistral/mistral-small-latest",
+        "full_12032_raw_pct": 66.52,
+        "full_12032_hits": 8003,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 71.53,
+        "sample_200_raw_pct": 45.0,
+        "sample_200_rekey_only_pct": 49.0,
+        "sample_200_rekey_delta_pp": 4.0,
+        "sample_200_rekey_ci95_clustered": [
+          1.3949,
+          6.6051
+        ],
+        "sample_200_rekey_p_clustered": 0.00396,
+        "sample_200_rekey_p_mcnemar": 0.007812,
+        "rekey_flips_pos": 8,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 56.38,
+        "unweighted_clean_minus_raw_pp": 11.38,
+        "ht_raw_pct": 60.15,
+        "ht_rekey_only_pct": 62.26,
+        "ht_rekey_delta_pp": 2.11,
+        "ht_clean_pct": 67.91,
+        "ht_clean_delta_pp": 7.75,
+        "rank_ht_raw": 12,
+        "rank_ht_rekey": 12,
+        "rank_ht_clean": 12
+      },
+      {
+        "model_key": "openai/gpt-4o-mini-2024-07-18",
+        "full_12032_raw_pct": 62.88,
+        "full_12032_hits": 7565,
+        "full_12032_n": 12031,
+        "trailing_space_140_acc_pct": 70.8,
+        "sample_200_raw_pct": 41.5,
+        "sample_200_rekey_only_pct": 44.5,
+        "sample_200_rekey_delta_pp": 3.0,
+        "sample_200_rekey_ci95_clustered": [
+          0.3981,
+          5.6019
+        ],
+        "sample_200_rekey_p_clustered": 0.025429,
+        "sample_200_rekey_p_mcnemar": 0.03125,
+        "rekey_flips_pos": 6,
+        "rekey_flips_neg": 0,
+        "rekey_unparsed": 0,
+        "clean_149_pct": 50.34,
+        "unweighted_clean_minus_raw_pp": 8.84,
+        "ht_raw_pct": 59.25,
+        "ht_rekey_only_pct": 60.7,
+        "ht_rekey_delta_pp": 1.45,
+        "ht_clean_pct": 64.75,
+        "ht_clean_delta_pp": 5.49,
+        "rank_ht_raw": 13,
+        "rank_ht_rekey": 13,
+        "rank_ht_clean": 13
+      },
+      {
+        "model_key": "meta-llama/llama-3.2-90b-vision-instruct",
+        "full_12032_raw_pct": 61.85,
+        "full_12032_hits": 7440,
+        "full_12032_n": 12029,
+        "trailing_space_140_acc_pct": 60.58,
+        "sample_200_raw_pct": 41.5,
+        "sample_200_rekey_only_pct": 43.0,
+        "sample_200_rekey_delta_pp": 1.5,
+        "sample_200_rekey_ci95_clustered": [
+          -0.631,
+          3.631
+        ],
+        "sample_200_rekey_p_clustered": 0.16017,
+        "sample_200_rekey_p_mcnemar": 0.375,
+        "rekey_flips_pos": 4,
+        "rekey_flips_neg": 1,
+        "rekey_unparsed": 1,
+        "clean_149_pct": 48.32,
+        "unweighted_clean_minus_raw_pp": 6.82,
+        "ht_raw_pct": 55.14,
+        "ht_rekey_only_pct": 55.77,
+        "ht_rekey_delta_pp": 0.63,
+        "ht_clean_pct": 61.43,
+        "ht_clean_delta_pp": 6.29,
+        "rank_ht_raw": 14,
+        "rank_ht_rekey": 14,
+        "rank_ht_clean": 14
+      }
+    ],
+    "irt_validation_on_audited_200": {
+      "irt_converged": true,
+      "irt_nit": 975,
+      "irt_fit_seconds": 11.09,
+      "full_corpus_n_negative_alpha": 2064,
+      "full_corpus_pct_negative_alpha": 17.16,
+      "full_corpus_n_negative_item_rest_r": 1434,
+      "full_corpus_pct_negative_item_rest_r": 11.92,
+      "clean_137": {
+        "n": 137,
+        "median_alpha": 4.2881,
+        "pct_negative_alpha": 10.95,
+        "n_nonconst_r_it": 108,
+        "median_item_rest_r": 0.4113,
+        "pct_negative_item_rest_r": 7.41
+      },
+      "exclude_51": {
+        "n": 51,
+        "median_alpha": -0.0296,
+        "pct_negative_alpha": 50.98,
+        "n_nonconst_r_it": 40,
+        "median_item_rest_r": 0.2356,
+        "pct_negative_item_rest_r": 30.0
+      },
+      "rekey_8": {
+        "n": 8,
+        "median_alpha": -26.3459,
+        "pct_negative_alpha": 100.0,
+        "n_nonconst_r_it": 2,
+        "median_item_rest_r": -0.3242,
+        "pct_negative_item_rest_r": 100.0
+      },
+      "broken_59_vs_clean_137_mwu_p": 6.9882e-14,
+      "broken_59_vs_clean_137_auroc": 0.8328,
+      "rekey_8_vs_clean_137_mwu_p": 2.2068e-06,
+      "rekey_8_vs_clean_137_auroc": 0.9827,
+      "item_rest_r_broken_vs_clean_mwu_p": 1.472e-05,
+      "item_rest_r_broken_vs_clean_auroc": 0.7201,
+      "item_rest_r_rekey_vs_clean_mwu_p": 0.0091202,
+      "item_rest_r_rekey_vs_clean_auroc": 0.9907,
+      "top_25_lowest_alpha_across_12032": [
+        {
+          "question_id": "6059",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "11136",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1278",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "9877",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1111",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1338",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "5377",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1062",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "11642",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "6415",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "7564",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1548",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1681",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "7375",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "8230",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1852",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1871",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "4800",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": true,
+          "audit_action": "rekey",
+          "audit_category": "wrong_gold_answer"
+        },
+        {
+          "question_id": "6673",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "1927",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "11545",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "11492",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "10791",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "9444",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        },
+        {
+          "question_id": "10843",
+          "pass_rate_14_frontier_pct": 7.14,
+          "irt_alpha": -29.8927,
+          "irt_beta": -0.7445,
+          "item_rest_r": -0.462,
+          "in_audited_200": false,
+          "audit_action": "unaudited_candidate",
+          "audit_category": null
+        }
+      ]
+    },
+    "file_manifest": [
+      {
+        "model_key": "anthropic/claude-3-7-sonnet-20250219",
+        "path": "data/MMLU-Pro/anthropic/claude-3-7-sonnet-20250219/323927c2-8278-48d3-8290-d63bf95de542_samples.jsonl",
+        "size_bytes": 19923891,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "deepseek/deepseek-chat",
+        "path": "data/MMLU-Pro/deepseek/deepseek-chat/cd3d39aa-902b-4654-b474-e812ea3308b2_samples.jsonl",
+        "size_bytes": 20088365,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "google/gemini-2.0-flash-001",
+        "path": "data/MMLU-Pro/google/gemini-2.0-flash-001/019dd9ea-c690-429a-8a88-f36a9bf6ef3d_samples.jsonl",
+        "size_bytes": 20097852,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "grok/grok-2-1212",
+        "path": "data/MMLU-Pro/grok/grok-2-1212/2315a8f8-b521-4f52-b09f-51f4ac627b63_samples.jsonl",
+        "size_bytes": 37985042,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "meta-llama/llama-3.2-90b-vision-instruct",
+        "path": "data/MMLU-Pro/meta-llama/llama-3.2-90b-vision-instruct/d1b13524-a363-4205-9ca8-267a112de3d2_samples.jsonl",
+        "size_bytes": 21989508,
+        "n_rows": 12029,
+        "n_unique_qids": 12029
+      },
+      {
+        "model_key": "meta-llama/llama-3.3-70b-instruct",
+        "path": "data/MMLU-Pro/meta-llama/llama-3.3-70b-instruct/54d9d765-69e2-4c7e-bf1a-8487f7af0918_samples.jsonl",
+        "size_bytes": 21028727,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "mistral/mistral-large-latest",
+        "path": "data/MMLU-Pro/mistral/mistral-large-latest/6ca0da93-60a4-41bd-9b6e-f94c9173123c_samples.jsonl",
+        "size_bytes": 20177765,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "mistral/mistral-small-latest",
+        "path": "data/MMLU-Pro/mistral/mistral-small-latest/c2d9119d-8784-4f66-8015-eb5b09eb7263_samples.jsonl",
+        "size_bytes": 21009839,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "openai/gpt-4o-2024-08-06",
+        "path": "data/MMLU-Pro/openai/gpt-4o-2024-08-06/f8ac4d26-b9f4-462a-921b-da6511bf52b4_samples.jsonl",
+        "size_bytes": 19984103,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "openai/gpt-4o-mini-2024-07-18",
+        "path": "data/MMLU-Pro/openai/gpt-4o-mini-2024-07-18/31b50c22-29a7-4cc2-802c-c55781114c54_samples.jsonl",
+        "size_bytes": 19939446,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "openai/o1-mini-2024-09-12",
+        "path": "data/MMLU-Pro/openai/o1-mini-2024-09-12/7e811aae-dcd6-4d4f-bdde-7dd52b1e10a8_samples.jsonl",
+        "size_bytes": 19856457,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "openai/o3-mini-2025-01-31",
+        "path": "data/MMLU-Pro/openai/o3-mini-2025-01-31/e4d83c38-621c-41dd-ab94-3314efd5685b_samples.jsonl",
+        "size_bytes": 19839735,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "openai/o4-mini-2025-04-16",
+        "path": "data/MMLU-Pro/openai/o4-mini-2025-04-16/03e53a0c-428e-4f09-a736-72b2b8e0372e_samples.jsonl",
+        "size_bytes": 19806487,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      },
+      {
+        "model_key": "qwen/qwen-2.5-vl-72b-instruct",
+        "path": "data/MMLU-Pro/qwen/qwen-2.5-vl-72b-instruct/9c455b8c-1153-4c24-9de0-1d506297d805_samples.jsonl",
+        "size_bytes": 19934891,
+        "n_rows": 12031,
+        "n_unique_qids": 12031
+      }
+    ]
+  }
+}

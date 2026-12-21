@@ -1,0 +1,360 @@
+{
+  "schema": "ssr-q7-ablation-and-gpqa-parser-audit-v1",
+  "pinned_eee_commit": "f3886fdaf954b581475c80254cd6fbf396f85e4f",
+  "canary_guarantee": "zero GPQA prompt, option, or answer text persisted; only opaque option slot labels (OPT_A..D / NONE) and aggregate statistics",
+  "gpqa_top10_parser_vs_consensus": [
+    {
+      "hash_prefix": "090f76b92c72",
+      "domain": "Biology",
+      "irt_alpha": -3.5362,
+      "top_q_pass_pct": 0.0,
+      "bot_q_pass_pct": 56.25,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_D": 16
+      },
+      "bot_q_slot_distribution": {
+        "OPT_D": 6,
+        "OPT_C": 9,
+        "OPT_B": 1
+      },
+      "gold_slot_counts": {
+        "OPT_C": 66
+      },
+      "diagnosis": "UNANIMOUS_OR_STRONG_ALT_OPTION_CONSENSUS"
+    },
+    {
+      "hash_prefix": "b62d19cdcc9b",
+      "domain": "Physics",
+      "irt_alpha": -1.6897,
+      "top_q_pass_pct": 0.0,
+      "bot_q_pass_pct": 43.75,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_C": 16
+      },
+      "bot_q_slot_distribution": {
+        "OPT_C": 8,
+        "OPT_D": 7,
+        "NO_LETTER_PARSED": 1
+      },
+      "gold_slot_counts": {
+        "OPT_D": 66
+      },
+      "diagnosis": "UNANIMOUS_OR_STRONG_ALT_OPTION_CONSENSUS"
+    },
+    {
+      "hash_prefix": "3b4db5bc8511",
+      "domain": "Chemistry",
+      "irt_alpha": -0.9222,
+      "top_q_pass_pct": 6.25,
+      "bot_q_pass_pct": 18.75,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_A": 10,
+        "OPT_D": 3,
+        "OPT_B": 1,
+        "NO_LETTER_PARSED": 1,
+        "OPT_C": 1
+      },
+      "bot_q_slot_distribution": {
+        "OPT_C": 6,
+        "OPT_D": 2,
+        "OPT_B": 3,
+        "OPT_A": 3,
+        "NO_LETTER_PARSED": 2
+      },
+      "gold_slot_counts": {
+        "OPT_B": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "774cc2294da6",
+      "domain": "Chemistry",
+      "irt_alpha": -0.4934,
+      "top_q_pass_pct": 12.5,
+      "bot_q_pass_pct": 43.75,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_D": 5,
+        "OPT_A": 3,
+        "OPT_B": 5,
+        "NO_LETTER_PARSED": 1,
+        "OPT_C": 2
+      },
+      "bot_q_slot_distribution": {
+        "OPT_C": 6,
+        "OPT_B": 2,
+        "OPT_D": 3,
+        "NO_LETTER_PARSED": 2,
+        "OPT_A": 3
+      },
+      "gold_slot_counts": {
+        "OPT_C": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "d75e9deee22a",
+      "domain": "Biology",
+      "irt_alpha": -0.4548,
+      "top_q_pass_pct": 0.0,
+      "bot_q_pass_pct": 0.0,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_D": 14,
+        "OPT_C": 2
+      },
+      "bot_q_slot_distribution": {
+        "OPT_D": 7,
+        "OPT_C": 9
+      },
+      "gold_slot_counts": {
+        "OPT_B": 66
+      },
+      "diagnosis": "UNANIMOUS_OR_STRONG_ALT_OPTION_CONSENSUS"
+    },
+    {
+      "hash_prefix": "a94c5f10f902",
+      "domain": "Chemistry",
+      "irt_alpha": -0.436,
+      "top_q_pass_pct": 6.25,
+      "bot_q_pass_pct": 12.5,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_B": 3,
+        "OPT_A": 11,
+        "NO_LETTER_PARSED": 1,
+        "OPT_D": 1
+      },
+      "bot_q_slot_distribution": {
+        "OPT_B": 9,
+        "OPT_C": 1,
+        "OPT_A": 4,
+        "OPT_D": 2
+      },
+      "gold_slot_counts": {
+        "OPT_D": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "8c9941788457",
+      "domain": "Chemistry",
+      "irt_alpha": -0.3993,
+      "top_q_pass_pct": 25.0,
+      "bot_q_pass_pct": 43.75,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_C": 3,
+        "OPT_B": 4,
+        "OPT_A": 8,
+        "NO_LETTER_PARSED": 1
+      },
+      "bot_q_slot_distribution": {
+        "OPT_A": 8,
+        "OPT_B": 7,
+        "NO_LETTER_PARSED": 1
+      },
+      "gold_slot_counts": {
+        "OPT_B": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "9a5a427fca84",
+      "domain": "Chemistry",
+      "irt_alpha": -0.3318,
+      "top_q_pass_pct": 6.25,
+      "bot_q_pass_pct": 12.5,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_C": 2,
+        "OPT_A": 8,
+        "NO_LETTER_PARSED": 2,
+        "OPT_D": 3,
+        "OPT_B": 1
+      },
+      "bot_q_slot_distribution": {
+        "OPT_D": 5,
+        "OPT_A": 7,
+        "OPT_C": 1,
+        "OPT_B": 3
+      },
+      "gold_slot_counts": {
+        "OPT_B": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "ba059fb3b9e2",
+      "domain": "Chemistry",
+      "irt_alpha": -0.0914,
+      "top_q_pass_pct": 37.5,
+      "bot_q_pass_pct": 37.5,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_B": 6,
+        "OPT_D": 9,
+        "OPT_A": 1
+      },
+      "bot_q_slot_distribution": {
+        "OPT_B": 6,
+        "OPT_D": 5,
+        "OPT_C": 4,
+        "OPT_A": 1
+      },
+      "gold_slot_counts": {
+        "OPT_B": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    },
+    {
+      "hash_prefix": "9d8eb4e311d3",
+      "domain": "Chemistry",
+      "irt_alpha": -0.0733,
+      "top_q_pass_pct": 43.75,
+      "bot_q_pass_pct": 37.5,
+      "top_q_parse_fail_count": 0,
+      "top_q_total": 16,
+      "top_q_slot_distribution": {
+        "OPT_A": 7,
+        "OPT_C": 6,
+        "OPT_D": 3
+      },
+      "bot_q_slot_distribution": {
+        "OPT_C": 5,
+        "OPT_B": 4,
+        "OPT_A": 6,
+        "OPT_D": 1
+      },
+      "gold_slot_counts": {
+        "OPT_A": 66
+      },
+      "diagnosis": "MIXED_DISTRACTOR_OR_AMBIGUOUS"
+    }
+  ],
+  "gpqa_q7_ablations": {
+    "n_models": 66,
+    "n_families": 16,
+    "family_counts": {
+      "allenai": 1,
+      "anthropic": 1,
+      "cohere": 6,
+      "deepseek": 6,
+      "google": 12,
+      "llm360": 1,
+      "meta": 5,
+      "minimax": 2,
+      "mistral": 2,
+      "moonshot": 3,
+      "nvidia": 1,
+      "openai": 5,
+      "qwen": 13,
+      "stepfun": 1,
+      "xiaomi": 1,
+      "zai": 6
+    },
+    "prior_sweep_rho_005_050": 0.9895,
+    "prior_sweep_rho_005_500": 0.9513,
+    "rho_2pl_vs_3pl_c025": 0.6823,
+    "rho_2pl_vs_family_2pl": 0.9555,
+    "rho_rit_unw_vs_family": 0.9564,
+    "neg_alpha_2pl": 11,
+    "neg_alpha_3pl_c025": 14,
+    "neg_alpha_family_2pl": 22,
+    "neg_alpha_family_3pl": 20,
+    "top10_overlap_2pl_3pl": 8,
+    "top10_overlap_2pl_fam2pl": 8,
+    "top10_overlap_2pl_fam3pl": 7,
+    "subsampling_vs_n66_fam3pl": {
+      "14": {
+        "mean_top10_recall_rit": 0.556,
+        "mean_top10_recall_2pl": 0.536
+      },
+      "20": {
+        "mean_top10_recall_rit": 0.608,
+        "mean_top10_recall_2pl": 0.584
+      },
+      "30": {
+        "mean_top10_recall_rit": 0.632,
+        "mean_top10_recall_2pl": 0.592
+      },
+      "50": {
+        "mean_top10_recall_rit": 0.684,
+        "mean_top10_recall_2pl": 0.672
+      }
+    }
+  },
+  "mmlu_pro_200_q7_ablations": {
+    "n_models": 14,
+    "n_families": 8,
+    "family_counts": {
+      "anthropic": 1,
+      "deepseek": 1,
+      "google": 1,
+      "xai": 1,
+      "meta": 2,
+      "mistral": 2,
+      "openai": 5,
+      "qwen": 1
+    },
+    "n_clean": 137,
+    "n_broken": 59,
+    "n_rekey": 8,
+    "estimators": {
+      "2PL_l2_0.05": {
+        "broken59_vs_clean137_auroc": 0.8004,
+        "broken59_vs_clean137_p": 1.2276550987816804e-11,
+        "rekey8_vs_clean137_auroc": 0.9681,
+        "rekey8_vs_clean137_p": 4.255580681411448e-06
+      },
+      "2PL_l2_0.50": {
+        "broken59_vs_clean137_auroc": 0.7237,
+        "broken59_vs_clean137_p": 3.3319082099156683e-07,
+        "rekey8_vs_clean137_auroc": 0.9279,
+        "rekey8_vs_clean137_p": 2.353754930096921e-05
+      },
+      "2PL_l2_5.00": {
+        "broken59_vs_clean137_auroc": 0.7114,
+        "broken59_vs_clean137_p": 1.3094485832263317e-06,
+        "rekey8_vs_clean137_auroc": 0.8923,
+        "rekey8_vs_clean137_p": 9.539317521579923e-05
+      },
+      "FixedC3PL_c0.10_l2_0.50": {
+        "broken59_vs_clean137_auroc": 0.714,
+        "broken59_vs_clean137_p": 9.85373663157005e-07,
+        "rekey8_vs_clean137_auroc": 0.9224,
+        "rekey8_vs_clean137_p": 2.9400276521954863e-05
+      },
+      "FamilyWeighted_3PL_c0.10": {
+        "broken59_vs_clean137_auroc": 0.729,
+        "broken59_vs_clean137_p": 1.798166726003182e-07,
+        "rekey8_vs_clean137_auroc": 0.9078,
+        "rekey8_vs_clean137_p": 5.253248483126951e-05
+      },
+      "RawPassRate_CeilingProxy": {
+        "broken59_vs_clean137_auroc": 0.8062,
+        "broken59_vs_clean137_p": 4.620822504932043e-12,
+        "rekey8_vs_clean137_auroc": 0.9772,
+        "rekey8_vs_clean137_p": 2.6732490037282193e-06
+      },
+      "FamilyWeighted_PassRate": {
+        "broken59_vs_clean137_auroc": 0.8047,
+        "broken59_vs_clean137_p": 6.273736773243472e-12,
+        "rekey8_vs_clean137_auroc": 0.9754,
+        "rekey8_vs_clean137_p": 3.048363720732449e-06
+      }
+    }
+  }
+}
