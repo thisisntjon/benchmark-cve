@@ -72,6 +72,52 @@ class TestPublicCVEMiddleware(unittest.TestCase):
         self.assertFalse(keep(SimpleNamespace(id="3344")))
         self.assertTrue(keep(SimpleNamespace(id="abc327_b")))
 
+    def test_inspect_ai_dict_prefilter_parity_and_id_key_precedence(self) -> None:
+        all_91 = sorted(
+            quarantine_ids(self.manifest, severities=("Critical", "Minor"), include_major_date_leaks=True)
+        )
+        self.assertEqual(len(all_91), 91)
+
+        keep_manifest = inspect_ai_filter(self.manifest, severities=("Critical",))
+        keep_errata = inspect_ai_errata_filter(self.manifest["errata_rows_v1"])
+
+        obj_samples = [
+            SimpleNamespace(id=idx, metadata={"question_id": qid}) for idx, qid in enumerate(all_91, start=1)
+        ]
+        dict_samples = [
+            {"id": idx, "metadata": {"question_id": qid}} for idx, qid in enumerate(all_91, start=1)
+        ]
+        qid_dict_samples = [
+            {"id": idx, "metadata": {"qid": qid}} for idx, qid in enumerate(all_91, start=1)
+        ]
+
+        obj_mask = [keep_manifest(s) for s in obj_samples]
+        dict_mask = [keep_manifest(s) for s in dict_samples]
+        qid_dict_mask = [keep_manifest(s) for s in qid_dict_samples]
+        errata_dict_mask = [keep_errata(s) for s in dict_samples]
+
+        self.assertEqual(obj_mask.count(False), 47)
+        self.assertEqual(dict_mask, obj_mask)
+        self.assertEqual(qid_dict_mask, obj_mask)
+        self.assertEqual(errata_dict_mask, obj_mask)
+
+        # Top-level explicit id is NOT overridden by generic metadata.id
+        self.assertFalse(keep_manifest({"id": "3344", "metadata": {"id": "internal_row_1"}}))
+        self.assertTrue(keep_manifest({"id": "abc327_b", "metadata": {"id": "3344"}}))
+
+        # Explicit custom id_key still takes precedence over metadata.question_id
+        keep_custom = inspect_ai_filter(self.manifest, severities=("Critical",), id_key="custom_id")
+        self.assertFalse(keep_custom({"custom_id": "3344", "metadata": {"question_id": "abc327_b"}}))
+        self.assertTrue(keep_custom({"custom_id": "abc327_b", "metadata": {"question_id": "3344"}}))
+
+        # filter_samples default id_key="question_id" resolves metadata.question_id over auto id=1
+        kept, rep = filter_samples(
+            [{"id": 1, "metadata": {"question_id": "3344"}}, {"id": 2, "metadata": {"question_id": "abc327_b"}}],
+            self.manifest,
+        )
+        self.assertEqual(rep["dropped_ids"], ["3344"])
+        self.assertEqual(len(kept), 1)
+
     def test_post_freeze_arc192_b_erratum_and_hygiene(self) -> None:
         raw = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertNotIn(chr(0x2014), raw)

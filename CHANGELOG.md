@@ -10,6 +10,10 @@
   - Exported `iid_mean_se` from `ssr_benchmark_cve.eval_stats` and added an actionable `ImportError` hint when `[stats]` is not installed.
 - **Adapter & grader fixes:** Forwarded `severities` and `actions` properly in `filter_and_patch_inspect_samples(..., errata_rows=...)`, added `make_lmeval_hooks(...)` factory in `adapters.lm_eval`, and added `build_quarantine_index()` helper in `oracle_grader`.
 
+## `0.4.2` (2026-12-20, merged via PR #5)
+- Unified Inspect AI dict and object ID prefiltering (`filter_middleware._extract_id` & `inspect_ai._resolve_inspect_sample_id`) across all 47 Critical items.
+- Enforced exact distinct required filename verification in `studies/score-shift-2026-12/verify_study.py` with `tests/test_verify_study.py`.
+
 ## `0.4.1` (2026-12-19)
 - Fixed `.github/workflows/publish-pypi.yml` `shell: python` working-directory import (`sys.path.insert(0, str(Path.cwd()))`).
 

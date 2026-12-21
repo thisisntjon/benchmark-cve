@@ -26,6 +26,7 @@ from ssr_benchmark_cve.cve_middleware import (
     inspect_ai_filter,
     load_manifest,
 )
+from ssr_benchmark_cve.cve_middleware.filter_middleware import _extract_id
 from ssr_benchmark_cve.oracle_grader import GradeResult, grade_submission
 
 _FENCED_PY_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
@@ -59,40 +60,11 @@ def _build_score(value: str, answer: str, explanation: str, metadata: dict[str, 
 
 
 def _resolve_inspect_sample_id(sample: Any, id_key: str = "id") -> str:
-    """Resolve sample ID preferring explicit metadata question_id/qid over auto-assigned Sample.id."""
-    if isinstance(sample, Mapping):
-        meta = sample.get("metadata")
-        if id_key == "id" and isinstance(meta, Mapping):
-            for key in ("question_id", "qid"):
-                val = meta.get(key)
-                if val is not None and str(val).strip() != "":
-                    return str(val).strip()
-        for key in (id_key, "question_id", "qid", "id"):
-            val = sample.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
-        if isinstance(meta, Mapping):
-            for key in ("question_id", "qid", "id"):
-                val = meta.get(key)
-                if val is not None and str(val).strip() != "":
-                    return str(val).strip()
+    """Resolve sample ID via canonical middleware extraction (preferring metadata question_id/qid over auto id)."""
+    try:
+        return _extract_id(sample, id_key)
+    except (KeyError, AttributeError):
         return ""
-    meta = getattr(sample, "metadata", None)
-    if id_key == "id" and isinstance(meta, Mapping):
-        for key in ("question_id", "qid"):
-            val = meta.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
-    for attr in (id_key, "id", "question_id", "qid"):
-        val = getattr(sample, attr, None)
-        if val is not None and str(val).strip() != "":
-            return str(val).strip()
-    if isinstance(meta, Mapping):
-        for key in ("question_id", "qid", "id"):
-            val = meta.get(key)
-            if val is not None and str(val).strip() != "":
-                return str(val).strip()
-    return ""
 
 
 def _resolve_inspect_qid(state: Any, meta: Mapping[str, Any]) -> str | None:

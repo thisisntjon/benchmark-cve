@@ -27,6 +27,13 @@ FORBIDDEN_COLS = {
     "answer", "completion", "trace", "code", "solution", "raw_text",
 }
 
+EXPECTED_CHECKSUM_FILES = frozenset({
+    "README.md",
+    "lcb_paired_outcomes.csv",
+    "mmlu_pro_paired_outcomes.csv",
+    "verify_study.py",
+})
+
 
 def check(cond: bool, msg: str) -> None:
     if not cond:
@@ -34,7 +41,8 @@ def check(cond: bool, msg: str) -> None:
 
 
 def sha256_lf_aware(path: str) -> tuple[str, str]:
-    raw = open(path, "rb").read()
+    with open(path, "rb") as f:
+        raw = f.read()
     raw_hex = hashlib.sha256(raw).hexdigest()
     lf_hex = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
     return raw_hex, lf_hex
@@ -124,27 +132,36 @@ def exact_spearman_perm_p(x: list[float], y: list[float]) -> tuple[float, int, i
     return extreme / len(perms), extreme, len(perms)
 
 
-def verify_checksums() -> None:
-    sums_path = os.path.join(HERE, "SHA256SUMS.txt")
+def verify_checksums(base_dir: str = HERE) -> None:
+    sums_path = os.path.join(base_dir, "SHA256SUMS.txt")
     check(os.path.isfile(sums_path), "Missing SHA256SUMS.txt")
-    checked = 0
+    seen: set[str] = set()
     with open(sums_path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line:
                 continue
-            expected, rel = line.split(None, 1)
+            parts = line.split(None, 1)
+            check(len(parts) == 2, f"Malformed SHA256SUMS.txt line: {line!r}")
+            expected, rel = parts
             rel = rel.lstrip("*")
-            fp = os.path.join(HERE, rel)
+            norm = os.path.normpath(rel).replace("\\", "/")
+            check(
+                norm in EXPECTED_CHECKSUM_FILES,
+                f"Unexpected file in SHA256SUMS.txt: {rel}",
+            )
+            check(norm not in seen, f"Duplicate entry in SHA256SUMS.txt: {rel}")
+            fp = os.path.join(base_dir, norm)
             check(os.path.isfile(fp), f"Missing file in SHA256SUMS.txt: {rel}")
             raw_hex, lf_hex = sha256_lf_aware(fp)
             check(
                 expected in (raw_hex, lf_hex),
                 f"SHA-256 mismatch for {rel}: expected {expected}, got raw={raw_hex} lf={lf_hex}",
             )
-            checked += 1
-    check(checked == 4, f"Expected 4 checksummed files, checked {checked}")
-    print(f"[PASS] SHA256SUMS verified ({checked}/{checked} files, LF-safe)")
+            seen.add(norm)
+    missing = sorted(EXPECTED_CHECKSUM_FILES - seen)
+    check(not missing, f"Missing required checksummed files: {missing}")
+    print(f"[PASS] SHA256SUMS verified ({len(seen)}/{len(EXPECTED_CHECKSUM_FILES)} distinct required files, LF-safe)")
 
 
 def load_csv_checked(filename: str) -> list[dict[str, str]]:

@@ -385,6 +385,66 @@ class TestAdapters(unittest.TestCase):
         self.assertFalse(sc_noid.metadata["quarantine_checked"])
         self.assertIsNone(sc_noid.metadata["question_id"])
 
+    def test_inspect_ai_dict_prefilter_matches_object_samples_across_all_47_critical(self) -> None:
+        manifest = load_manifest(DEFAULT_MANIFEST)
+        all_91 = sorted(quarantine_ids(manifest, severities=("Critical", "Minor"), include_major_date_leaks=True))
+        self.assertEqual(len(all_91), 91)
+
+        obj_samples = [
+            SimpleNamespace(
+                id=idx,
+                metadata={"question_id": qid, "contest_date": "2023-08-21" if qid == "1873_A" else "2024-01-01"},
+            )
+            for idx, qid in enumerate(all_91, start=1)
+        ]
+        dict_samples = [
+            {
+                "id": idx,
+                "metadata": {"question_id": qid, "contest_date": "2023-08-21" if qid == "1873_A" else "2024-01-01"},
+            }
+            for idx, qid in enumerate(all_91, start=1)
+        ]
+
+        kept_obj, rep_obj = filter_and_patch_inspect_samples(obj_samples, manifest=manifest, patch_dates=True)
+        kept_dict, rep_dict = filter_and_patch_inspect_samples(dict_samples, manifest=manifest, patch_dates=True)
+
+        self.assertEqual(rep_obj["dropped_count"], 47)
+        self.assertEqual(rep_dict["dropped_count"], 47)
+        self.assertEqual(rep_dict["kept_count"], 44)
+        self.assertEqual(rep_dict["dropped_ids"], rep_obj["dropped_ids"])
+        self.assertEqual(
+            [s["metadata"]["question_id"] for s in kept_dict],
+            [s.metadata["question_id"] for s in kept_obj],
+        )
+        self.assertEqual(rep_dict["dates_patched_count"], rep_obj["dates_patched_count"])
+        self.assertGreaterEqual(rep_dict["dates_patched_count"], 1)
+        patched_dict = next(s for s in kept_dict if s["metadata"]["question_id"] == "1873_A")
+        self.assertEqual(patched_dict["metadata"]["contest_date"], "2023-09-21")
+        # Original dict sample must not be mutated
+        orig_1873 = next(s for s in dict_samples if s["metadata"]["question_id"] == "1873_A")
+        self.assertEqual(orig_1873["metadata"]["contest_date"], "2023-08-21")
+
+        # Same 47/47 parity when metadata uses `qid` instead of `question_id`
+        qid_dict_samples = [
+            {"id": idx, "metadata": {"qid": qid, "contest_date": "2023-08-21" if qid == "1873_A" else "2024-01-01"}}
+            for idx, qid in enumerate(all_91, start=1)
+        ]
+        kept_qid_dict, rep_qid_dict = filter_and_patch_inspect_samples(
+            qid_dict_samples, manifest=manifest, patch_dates=True
+        )
+        self.assertEqual(rep_qid_dict["dropped_count"], 47)
+        self.assertEqual(rep_qid_dict["dropped_ids"], rep_obj["dropped_ids"])
+        self.assertEqual(len(kept_qid_dict), 44)
+        self.assertEqual(rep_qid_dict["dates_patched_count"], rep_obj["dates_patched_count"])
+
+        # Same 47/47 parity via errata_rows_v1 path on auto-assigned integer-id dicts
+        kept_errata, rep_errata = filter_and_patch_inspect_samples(
+            dict_samples, manifest=manifest, errata_rows=manifest["errata_rows_v1"], patch_dates=True
+        )
+        self.assertEqual(rep_errata["dropped_count"], 47)
+        self.assertEqual(rep_errata["dropped_ids"], rep_obj["dropped_ids"])
+        self.assertEqual(len(kept_errata), 44)
+
     def test_runnable_adapter_examples_exit_zero(self) -> None:
         examples_dir = REPO_ROOT / "examples"
         if not examples_dir.is_dir():
