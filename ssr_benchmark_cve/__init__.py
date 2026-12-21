@@ -9,7 +9,7 @@ from __future__ import annotations
 from ssr_benchmark_cve.cve_middleware import DEFAULT_MANIFEST, load_manifest, quarantine_ids
 from ssr_benchmark_cve.oracle_grader import GradeResult, QUARANTINED_CRITICAL_SUBCATEGORIES, grade_submission
 
-__version__ = "0.4.2"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",

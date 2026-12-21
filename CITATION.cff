@@ -1,24 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this software or the Benchmark-CVE manifest, please cite it using the metadata from this file."
-title: "ssr-benchmark-cve"
+message: "If you use ssr-benchmark-cve or its errata overlays in evaluation work, please cite it using this metadata."
+title: "ssr-benchmark-cve: Tamper-Resistant Grader Hardening, Errata Overlays, and Evaluation Forensics"
 type: software
-version: "0.4.2"
+authors:
+  - family-names: "Simone"
+    given-names: "Jonathan"
+version: "0.5.0"
 date-released: "2026-12-19"
 license: MIT
 repository-code: "https://github.com/thisisntjon/benchmark-cve"
 url: "https://simoneresearch.com/errata/"
-abstract: >-
-  Zero-dependency Benchmark-CVE and errata-row.v1 filter middleware, standalone MIT
-  oracle_grader repair module for LiveCodeBench, Inspect AI and lm-evaluation-harness
-  adapters, plus paired/clustered evaluation statistics and 2PL IRT broken-item radar.
-authors:
-  - family-names: Simone
-    given-names: Jonathan
-    affiliation: Simone Systems Research
 keywords:
-  - benchmark-forensics
   - llm-evaluation
-  - livecodebench
-  - errata
+  - benchmark-errata
   - inspect-ai
   - lm-evaluation-harness
+  - item-response-theory

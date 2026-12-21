@@ -459,6 +459,74 @@ class TestAdapters(unittest.TestCase):
             payload = json.loads(proc.stdout)
             self.assertEqual(payload["package_file"], expected_pkg)
 
+    def test_v050_inspect_errata_severities_lmeval_factory_registry_and_cli(self) -> None:
+        from ssr_benchmark_cve import _registry, cli
+        from ssr_benchmark_cve.adapters.lm_eval import make_lmeval_hooks
+
+        # 1. filter_and_patch_inspect_samples forwards explicit severities/actions on errata_rows
+        rows = [
+            {
+                "erratum_id": "SSR-TEST-1",
+                "audit_id": "test-audit",
+                "domain": "math",
+                "target_id": "q_t1",
+                "target_uri": "https://example.org/q1",
+                "locator": "row:1",
+                "severity": "T1_CRITICAL",
+                "category": "wrong_gold",
+                "action": "exclude",
+                "summary": "t1",
+                "evidence": {"observed": "err"},
+                "canary_policy": "public_verbatim",
+                "license": "MIT",
+                "verified_date": "2026-12-19",
+            },
+            {
+                "erratum_id": "SSR-TEST-2",
+                "audit_id": "test-audit",
+                "domain": "math",
+                "target_id": "q_t2",
+                "target_uri": "https://example.org/q2",
+                "locator": "row:2",
+                "severity": "T2_SUBSTANTIVE",
+                "category": "ambiguous",
+                "action": "exclude",
+                "summary": "t2",
+                "evidence": {"observed": "err"},
+                "canary_policy": "public_verbatim",
+                "license": "MIT",
+                "verified_date": "2026-12-19",
+            },
+        ]
+        samples = [SimpleNamespace(id="q_t1", metadata={}), SimpleNamespace(id="q_t2", metadata={})]
+        kept_default, rep_def = filter_and_patch_inspect_samples(samples, errata_rows=rows)
+        self.assertEqual([s.id for s in kept_default], ["q_t2"])
+        self.assertEqual(rep_def["dropped_ids"], ["q_t1"])
+
+        kept_both, rep_both = filter_and_patch_inspect_samples(
+            samples, errata_rows=rows, severities=("T1_CRITICAL", "T2_SUBSTANTIVE")
+        )
+        self.assertEqual(kept_both, [])
+        self.assertEqual(rep_both["dropped_ids"], ["q_t1", "q_t2"])
+
+        # 2. make_lmeval_hooks factory returns numeric-only process_results and working process_docs
+        hooks = make_lmeval_hooks(timeout=5.0)
+        docs_out = hooks["process_docs"]([{"question_id": "abc355_e"}, {"question_id": "clean_1"}])
+        self.assertEqual([d["question_id"] for d in docs_out], ["clean_1"])
+        res_num = hooks["process_results"](
+            {"question_id": "clean_1", "inputs": ["5\n"], "outputs": ["5\n"]}, ["print(input())"]
+        )
+        self.assertEqual(res_num, {"pass@1": 1.0})
+
+        # 3. _registry exposes livecodebench_oracle cleanly with or without inspect_ai installed
+        self.assertTrue(callable(_registry.livecodebench_oracle))
+        sc_fn = _registry.livecodebench_oracle(timeout=5.0)
+        self.assertTrue(inspect.iscoroutinefunction(sc_fn))
+
+        # 4. Zero-dep CLI works end-to-end
+        self.assertEqual(cli.main(["demo-spoof"]), 0)
+        self.assertEqual(cli.main(["quarantine-ids"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

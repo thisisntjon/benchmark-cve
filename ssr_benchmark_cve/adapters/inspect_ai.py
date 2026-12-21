@@ -89,7 +89,8 @@ def filter_and_patch_inspect_samples(
     *,
     manifest: dict[str, Any] | None = None,
     errata_rows: Sequence[Mapping[str, Any]] | None = None,
-    severities: Sequence[str] = ("Critical",),
+    severities: Sequence[str] | None = None,
+    actions: Sequence[str] | None = None,
     include_major_date_leaks: bool = False,
     patch_dates: bool = True,
     date_key: str = "contest_date",
@@ -97,15 +98,28 @@ def filter_and_patch_inspect_samples(
 ) -> tuple[list[Any], dict[str, Any]]:
     """Filter Inspect AI Sample objects (or dicts) and patch corrupted contest_date metadata.
 
-    Never mutates input samples in place.
+    Never mutates input samples in place. When `errata_rows` is supplied, `severities` defaults
+    to `("T1_DETERMINISTIC", "T1_CRITICAL")` and `actions` to `("exclude", "patch_harness")`
+    (explicit caller values are forwarded cleanly instead of ignored). When using a Benchmark-CVE
+    `manifest`, `severities` defaults to `("Critical",)`.
     """
     active_manifest = manifest if manifest is not None else load_manifest(DEFAULT_MANIFEST)
     if errata_rows is not None:
-        keep_fn = inspect_ai_errata_filter(errata_rows, id_key=id_key)
+        eff_severities = (
+            ("T1_DETERMINISTIC", "T1_CRITICAL") if severities is None else tuple(severities)
+        )
+        eff_actions = ("exclude", "patch_harness") if actions is None else tuple(actions)
+        keep_fn = inspect_ai_errata_filter(
+            errata_rows,
+            severities=eff_severities,
+            actions=eff_actions,
+            id_key=id_key,
+        )
     else:
+        eff_severities = ("Critical",) if severities is None else tuple(severities)
         keep_fn = inspect_ai_filter(
             active_manifest,
-            severities=severities,
+            severities=eff_severities,
             include_major_date_leaks=include_major_date_leaks,
             id_key=id_key,
         )
