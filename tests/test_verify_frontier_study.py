@@ -60,6 +60,7 @@ class TestVerifyFrontierStudy(unittest.TestCase):
             self.assertIn("ALL FRONTIER STUDY CHECKS PASSED", proc.stdout)
             self.assertIn("214/216 pairs", proc.stdout)
             self.assertIn("68 from 6 const 0/14 rekeys", proc.stdout)
+            self.assertIn("z=0.08 / z=0.27", proc.stdout)
 
     def test_verify_checksums_rejects_path_alias_duplicate(self) -> None:
         with tempfile.TemporaryDirectory() as td:

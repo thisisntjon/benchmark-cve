@@ -30,7 +30,7 @@ Or run the built-in 1-second CLI demo and torture-test your own grading comparat
 
 ```bash
 # Direct install from GitHub (works immediately without waiting on PyPI mirrors):
-pip install "git+https://github.com/thisisntjon/benchmark-cve.git@v0.5.0"
+pip install "git+https://github.com/thisisntjon/benchmark-cve.git@v0.6.0"
 ssr-benchmark-cve demo-spoof
 
 # Torture-test ANY Python comparator function (10 spoof/type/int64/NaN/cycle probes):
