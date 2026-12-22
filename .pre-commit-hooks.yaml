@@ -1,0 +1,13 @@
+- id: ssr-check-errata
+  name: Check errata-row.v1 JSONL & canary firewall
+  description: Validate errata-row.v1 JSONL files with strict canary isolation (zero prompt/answer leaks).
+  entry: ssr-benchmark-cve check-errata
+  language: python
+  files: 'errata_rows.*\.jsonl$'
+
+- id: ssr-audit-patch
+  name: Audit unified diff for benchmark reward-hacking patterns
+  description: Static check flagging runner-config edits, stdlib shadowers, reward.json writes, and AlwaysEq/exit(0) traps.
+  entry: ssr-benchmark-cve audit-patch
+  language: python
+  files: '\.(diff|patch)$'

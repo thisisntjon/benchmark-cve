@@ -60,6 +60,7 @@ class TestVerifyFrontierStudy(unittest.TestCase):
             self.assertIn("ALL FRONTIER STUDY CHECKS PASSED", proc.stdout)
             self.assertIn("214/216 pairs", proc.stdout)
             self.assertIn("68 from 6 const 0/14 rekeys", proc.stdout)
+            self.assertIn("z=0.08 / z=0.27", proc.stdout)
 
     def test_verify_checksums_rejects_path_alias_duplicate(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -96,6 +97,15 @@ class TestVerifyFrontierStudy(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 self.mod.verify_canary_firewall(tmp)
             self.assertIn("Canary/forbidden string", str(ctx.exception))
+
+    def test_verify_study_rejects_non_rfc8259_nan_json(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bad = tmp / "bad.json"
+            bad.write_text('{"irt_beta": NaN}\n', encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                self.mod._load_strict_json(bad)
+            self.assertIn("Non-RFC-8259 JSON token rejected", str(ctx.exception))
 
 
 if __name__ == "__main__":

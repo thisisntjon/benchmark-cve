@@ -161,7 +161,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 0.0,
         "irt_alpha": -0.0914,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0605
       },
       {
@@ -172,7 +172,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 6.25,
         "irt_alpha": -0.0733,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0302
       },
       {
@@ -183,7 +183,7 @@
         "pass_rate_bottom_quartile": 62.5,
         "top_minus_bottom_pp": 6.25,
         "irt_alpha": 0.007,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0917
       },
       {
@@ -194,7 +194,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 12.5,
         "irt_alpha": 0.0309,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0534
       },
       {
@@ -205,7 +205,7 @@
         "pass_rate_bottom_quartile": 81.25,
         "top_minus_bottom_pp": 12.5,
         "irt_alpha": 0.0856,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0185
       },
       {
@@ -562,7 +562,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 0.0,
         "irt_alpha": -0.0914,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0605
       },
       {
@@ -573,7 +573,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 6.25,
         "irt_alpha": -0.0733,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0302
       },
       {
@@ -584,7 +584,7 @@
         "pass_rate_bottom_quartile": 62.5,
         "top_minus_bottom_pp": 6.25,
         "irt_alpha": 0.007,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0917
       },
       {
@@ -595,7 +595,7 @@
         "pass_rate_bottom_quartile": 37.5,
         "top_minus_bottom_pp": 12.5,
         "irt_alpha": 0.0309,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0534
       },
       {
@@ -606,7 +606,7 @@
         "pass_rate_bottom_quartile": 81.25,
         "top_minus_bottom_pp": 12.5,
         "irt_alpha": 0.0856,
-        "irt_beta": NaN,
+        "irt_beta": null,
         "item_rest_r": -0.0185
       },
       {

@@ -165,7 +165,7 @@ def run_gpqa_track(hf_sha: str) -> dict[str, Any]:
                 "pass_rate_bottom_quartile": round(p_bot * 100.0, 2),
                 "top_minus_bottom_pp": round((p_top - p_bot) * 100.0, 2),
                 "irt_alpha": round(float(alpha[j]), 4),
-                "irt_beta": round(float(beta[j]), 4),
+                "irt_beta": round(float(beta[j]), 4) if math.isfinite(float(beta[j])) else None,
                 "item_rest_r": round(float(r_it[j]), 4) if not math.isnan(float(r_it[j])) else None,
             }
         )
@@ -473,7 +473,7 @@ def run_mmlu_pro_track(hf_sha: str) -> dict[str, Any]:
                 "question_id": q,
                 "pass_rate_14_frontier_pct": round(float(Y_mp[:, int(i)].mean()) * 100.0, 2),
                 "irt_alpha": round(float(alpha_mp[int(i)]), 4),
-                "irt_beta": round(float(beta_mp[int(i)]), 4),
+                "irt_beta": round(float(beta_mp[int(i)]), 4) if math.isfinite(float(beta_mp[int(i)])) else None,
                 "item_rest_r": round(float(r_it_mp[int(i)]), 4) if not math.isnan(float(r_it_mp[int(i)])) else None,
                 "in_audited_200": c_info is not None,
                 "audit_action": c_info["audit_action"] if c_info else "unaudited_candidate",
@@ -608,7 +608,7 @@ def main() -> int:
     }
 
     json_path = OUT_DIR / "frontier_eee_study_results.json"
-    raw_json = json.dumps(results, indent=2)
+    raw_json = json.dumps(results, indent=2, allow_nan=False)
     # Canary firewall self-check: ensure ZERO GPQA canary or forbidden prompt/text keys leaked
     for forbidden in ("gpqa:4b24", "Schrödinger cat", "verbatim_prompt", "question_prompt", "plaintext_answer"):
         assert forbidden not in raw_json, f"CANARY LEAK DETECTED: {forbidden}"

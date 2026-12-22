@@ -10,9 +10,10 @@ SHA-256-verifies from the archived full-corpus 2PL IRT run:
      or GPQA/BrowseComp canary strings).
   3. Independent recomputation directly from ``mmlu_pro_14x200_zero_text_matrix.json``:
      - All 14 frontier models' unweighted and Horvitz-Thompson Raw, Rekey-Only, and Full-Clean
-       scores, positive/negative flips (+93/-3 = 90 net flips), and both verified rank swaps
+       scores, positive/negative flips (+93/-3 = 90 net flips), both verified rank swaps
        (gpt-4o overtaking o1-mini on HT Rekey-Only; llama-3.3-70b-instruct overtaking gpt-4o
-       on HT Full-Clean).
+       on HT Full-Clean), and their 28-stratum paired weighted crossover z-statistics
+       (z = 0.0759 -> 0.08 and z = 0.2729 -> 0.27, confirming overlapping CIs).
      - Attribution split of the 8 rekeyed wrong-gold items: 6 constant items (0/14 models hit
        the wrong official gold) driving 68/90 net gains vs. 2 non-constant items driving 22/90.
      - Closed-form item-rest correlation (r_it) for every non-constant item using the 200-item
@@ -61,6 +62,17 @@ SHA256_KEY_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 def fail(msg: str) -> None:
     print(f"[FAIL] {msg}", file=sys.stderr)
     raise SystemExit(msg)
+
+
+def _reject_nonstandard_json_constant(token: str) -> None:
+    fail(f"Non-RFC-8259 JSON token rejected: {token!r}")
+
+
+def _load_strict_json(path: pathlib.Path):
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        parse_constant=_reject_nonstandard_json_constant,
+    )
 
 
 def _lf_sha256(path: pathlib.Path) -> str:
@@ -134,6 +146,34 @@ def _pearson(xs: list[float], ys: list[float]) -> float | None:
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / math.sqrt(vx * vy)
 
 
+def _paired_ht_crossover_z(
+    hits_a: list[int],
+    hits_b: list[int],
+    weights: list[float],
+    strata: list[str],
+    actions: list[str],
+    *,
+    drop_excluded: bool,
+) -> float:
+    """28-stratum clustered paired weighted difference z-statistic between two models."""
+    idxs = [j for j in range(len(weights)) if (not drop_excluded or actions[j] != "exclude")]
+    w_sum = sum(weights[j] for j in idxs)
+    delta = sum(weights[j] * (hits_a[j] - hits_b[j]) for j in idxs) / w_sum
+    by_stratum: dict[str, float] = {}
+    for j in idxs:
+        sid = strata[j]
+        by_stratum[sid] = by_stratum.get(sid, 0.0) + weights[j] * ((hits_a[j] - hits_b[j]) - delta)
+    g = len(by_stratum)
+    if g < 2:
+        fail(f"Expected >= 2 strata for paired crossover z-statistic, found {g}")
+    vals = list(by_stratum.values())
+    mean_v = sum(vals) / g
+    var = (g / (g - 1)) * sum((v - mean_v) ** 2 for v in vals) / (w_sum * w_sum)
+    if var <= 0.0:
+        fail("Zero variance in paired crossover z-statistic")
+    return delta / math.sqrt(var)
+
+
 def _auroc_lower(broken: list[float], clean: list[float]) -> tuple[float, float, int]:
     """Exact Mann-Whitney AUROC for P(broken < clean) + 0.5 * P(broken == clean)."""
     if not broken or not clean:
@@ -157,9 +197,9 @@ def verify_study(study_dir: pathlib.Path | str = HERE) -> int:
     verify_canary_firewall(root)
     print("[PASS] Canary firewall clean across all JSON/MD outputs (0 prompt/answer/canary leaks)")
 
-    res = json.loads((root / "frontier_eee_study_results.json").read_text(encoding="utf-8"))
-    mat = json.loads((root / "mmlu_pro_14x200_zero_text_matrix.json").read_text(encoding="utf-8"))
-    q7 = json.loads((root / "gpqa_parser_and_q7_ablations.json").read_text(encoding="utf-8"))
+    res = _load_strict_json(root / "frontier_eee_study_results.json")
+    mat = _load_strict_json(root / "mmlu_pro_14x200_zero_text_matrix.json")
+    q7 = _load_strict_json(root / "gpqa_parser_and_q7_ablations.json")
 
     # --- Track 1: GPQA-Diamond 66x198 + parse audit + Q7 ablations ---
     gpqa = res["gpqa_diamond_69_models"]
@@ -246,7 +286,7 @@ def verify_study(study_dir: pathlib.Path | str = HERE) -> int:
         ):
             fail(f"MMLU-Pro score recomputation mismatch on {mk}")
 
-    # Verify both verified rank crossovers directly from recomputed HT scores
+    # Verify both verified rank crossovers AND their 28-stratum paired weighted z-statistics
     gpt4o = "openai/gpt-4o-2024-08-06"
     o1mini = "openai/o1-mini-2024-09-12"
     llama33 = "meta-llama/llama-3.3-70b-instruct"
@@ -254,6 +294,19 @@ def verify_study(study_dir: pathlib.Path | str = HERE) -> int:
         fail("Expected Rekey-Only HT crossover (gpt-4o > o1-mini) did not hold")
     if not (ht_raw_by_mk[llama33] < ht_raw_by_mk[gpt4o] and ht_cl_by_mk[llama33] > ht_cl_by_mk[gpt4o]):
         fail("Expected Full-Clean HT crossover (llama-3.3-70b-instruct > gpt-4o) did not hold")
+
+    mk_idx = {mk: i for i, mk in enumerate(mat["models"])}
+    strata = mat["strata"]
+    z_rekey_swap = _paired_ht_crossover_z(
+        rk_mat[mk_idx[gpt4o]], rk_mat[mk_idx[o1mini]], weights, strata, actions, drop_excluded=False
+    )
+    z_clean_swap = _paired_ht_crossover_z(
+        rk_mat[mk_idx[llama33]], rk_mat[mk_idx[gpt4o]], weights, strata, actions, drop_excluded=True
+    )
+    if round(abs(z_rekey_swap), 2) != 0.08 or round(abs(z_clean_swap), 2) != 0.27:
+        fail(
+            f"Paired 28-stratum crossover z-stat mismatch: rekey={z_rekey_swap:.5f}, clean={z_clean_swap:.5f}"
+        )
 
     # Verify constant vs non-constant rekey attribution (68/90 vs 22/90)
     rekey_idxs = [j for j, a in enumerate(actions) if a == "rekey"]
@@ -299,7 +352,8 @@ def verify_study(study_dir: pathlib.Path | str = HERE) -> int:
     print(
         f"[PASS] MMLU-Pro recomputed from zero-text matrix: 14/14 models matched, "
         f"flips=+{total_pos}/-{total_neg} (net={net_total}: {net_const} from 6 const 0/14 rekeys + "
-        f"{net_nonconst} from 2 non-const rekeys), 2 HT crossovers verified, "
+        f"{net_nonconst} from 2 non-const rekeys), 2 HT crossovers verified "
+        f"(28-stratum paired z={z_rekey_swap:.2f} / z={z_clean_swap:.2f}), "
         f"recomputed r_it AUROC={rekey_rit_auroc:.4f} ({int(rk_wins)}/{rk_denom} pairs)"
     )
     print(
