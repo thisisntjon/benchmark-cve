@@ -63,6 +63,17 @@ def fail(msg: str) -> None:
     raise SystemExit(msg)
 
 
+def _reject_nonstandard_json_constant(token: str) -> None:
+    fail(f"Non-RFC-8259 JSON token rejected: {token!r}")
+
+
+def _load_strict_json(path: pathlib.Path):
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        parse_constant=_reject_nonstandard_json_constant,
+    )
+
+
 def _lf_sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
@@ -157,9 +168,9 @@ def verify_study(study_dir: pathlib.Path | str = HERE) -> int:
     verify_canary_firewall(root)
     print("[PASS] Canary firewall clean across all JSON/MD outputs (0 prompt/answer/canary leaks)")
 
-    res = json.loads((root / "frontier_eee_study_results.json").read_text(encoding="utf-8"))
-    mat = json.loads((root / "mmlu_pro_14x200_zero_text_matrix.json").read_text(encoding="utf-8"))
-    q7 = json.loads((root / "gpqa_parser_and_q7_ablations.json").read_text(encoding="utf-8"))
+    res = _load_strict_json(root / "frontier_eee_study_results.json")
+    mat = _load_strict_json(root / "mmlu_pro_14x200_zero_text_matrix.json")
+    q7 = _load_strict_json(root / "gpqa_parser_and_q7_ablations.json")
 
     # --- Track 1: GPQA-Diamond 66x198 + parse audit + Q7 ablations ---
     gpqa = res["gpqa_diamond_69_models"]

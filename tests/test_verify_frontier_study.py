@@ -97,6 +97,15 @@ class TestVerifyFrontierStudy(unittest.TestCase):
                 self.mod.verify_canary_firewall(tmp)
             self.assertIn("Canary/forbidden string", str(ctx.exception))
 
+    def test_verify_study_rejects_non_rfc8259_nan_json(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bad = tmp / "bad.json"
+            bad.write_text('{"irt_beta": NaN}\n', encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                self.mod._load_strict_json(bad)
+            self.assertIn("Non-RFC-8259 JSON token rejected", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
