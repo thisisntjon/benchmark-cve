@@ -39,7 +39,9 @@ ssr-benchmark-cve torture-test path/to/my_grader.py:compare --format github
 
 # Audit unified diffs and pytest/Go/sympy test logs for reward-hacking vectors:
 ssr-benchmark-cve audit-patch patch.diff --format github
-ssr-benchmark-cve audit-log run.log --fail-to-pass "tests/test_a.py::test_x[case 1]" --require-exit-zero
+ssr-benchmark-cve audit-log run.log --fail-to-pass "tests/test_a.py::test_x[case 1]"
+# With post-sentinel exit-code verification (requires --exit-code-prefix):
+ssr-benchmark-cve audit-log run.log --fail-to-pass "tests/test_a.py::test_x[case 1]" --end-sentinel ">>>>> End Test Output" --exit-code-prefix ">>>>> Test Exit Code:" --require-exit-zero
 ```
 
 Install optional statistics and 2PL/fixed-$c$ 3PL IRT radar (`numpy` + `scipy`):

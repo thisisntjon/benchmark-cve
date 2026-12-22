@@ -178,6 +178,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "audit-patch":
         return _cmd_audit_patch(args.paths, fmt=args.format, allowed_paths=args.allow_path)
     if args.cmd == "audit-log":
+        if args.require_exit_zero and not args.exit_code_prefix:
+            parser.error(
+                "--require-exit-zero requires --exit-code-prefix (and optionally --end-sentinel) "
+                "so the parser knows which exit-code line to verify."
+            )
         return _cmd_audit_log(
             args.log_path,
             fail_to_pass=args.fail_to_pass,

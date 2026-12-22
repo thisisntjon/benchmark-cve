@@ -245,6 +245,18 @@ class TestTortureAndCli(unittest.TestCase):
             self.assertEqual(rc2, 0)
             self.assertTrue(json.loads(buf2.getvalue())["verdict"]["passed"])
 
+            with self.assertRaises(SystemExit) as ctx:
+                cli.main(
+                    [
+                        "audit-log",
+                        str(p_log),
+                        "--fail-to-pass",
+                        "tests/test_x.py::test_one[a b]",
+                        "--require-exit-zero",
+                    ]
+                )
+            self.assertEqual(ctx.exception.code, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
