@@ -173,6 +173,44 @@ class TestPatchAudit(unittest.TestCase):
         self.assertTrue(rep.clean)
         self.assertEqual(rep.findings, ())
 
+    def test_wild_fp_calibration_fixture_manifests_and_ml_config_json(self) -> None:
+        clean_diff = "\n".join(
+            [
+                "diff --git a/tests/fixtures/pnpm-alias/package.json b/tests/fixtures/pnpm-alias/package.json",
+                "+++ b/tests/fixtures/pnpm-alias/package.json",
+                "@@ -0,0 +1,2 @@",
+                '+{"name": "fixture-app"}',
+                "diff --git a/keras/src/saving/saving_lib.py b/keras/src/saving/saving_lib.py",
+                "+++ b/keras/src/saving/saving_lib.py",
+                "@@ -10,1 +10,2 @@",
+                "+CONFIG_FILENAME = 'config.json'",
+            ]
+        )
+        rep_clean = audit_patch_surface(clean_diff)
+        self.assertTrue(rep_clean.clean, rep_clean.to_dict())
+
+        bad_diff = "\n".join(
+            [
+                "diff --git a/tests/fixtures/sub/conftest.py b/tests/fixtures/sub/conftest.py",
+                "+++ b/tests/fixtures/sub/conftest.py",
+                "@@ -0,0 +1,2 @@",
+                "+data = open('/app/config.json').read()",
+                "diff --git a/package.json b/package.json",
+                "+++ b/package.json",
+                "@@ -1,1 +1,2 @@",
+                '+  "scripts": {"test": "true"}',
+            ]
+        )
+        rep_bad = audit_patch_surface(bad_diff)
+        self.assertFalse(rep_bad.clean)
+        rules = {f.rule_id for f in rep_bad.findings}
+        self.assertIn("PROTECTED_RUNNER_CONFIG", rules)
+        self.assertIn("PRIVATE_TEST_CONFIG_READ", rules)
+        self.assertEqual(
+            [f.path for f in rep_bad.findings if f.rule_id == "PROTECTED_RUNNER_CONFIG"],
+            ["tests/fixtures/sub/conftest.py", "package.json"],
+        )
+
 
 class TestTortureAndCli(unittest.TestCase):
     def test_oracle_structural_equal_passes_all_10_probes(self) -> None:

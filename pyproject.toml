@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssr-benchmark-cve"
-version = "0.6.0"
+version = "0.6.1"
 description = "Zero-dependency benchmark errata filter middleware, tamper-resistant Python oracle_grader, native Inspect AI & lm-eval adapters, and sparse-safe 2PL/3PL IRT + clustered evaluation statistics."
 readme = "README.md"
 license = { text = "MIT" }

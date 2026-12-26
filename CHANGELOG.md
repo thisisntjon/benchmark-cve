@@ -1,5 +1,11 @@
 # Changelog
 
+## `0.6.1` (2026-12-26)
+- **Wild false-positive calibration for `ssr_benchmark_cve.testlog_guard.audit_patch_surface` (derived from `27,348` real `nebius/SWE-rebench` diffs):**
+  - Exempted project manifests (`package.json`, `pyproject.toml`, `setup.cfg`, `tox.ini`) when located strictly inside test-fixture directories (`fixtures`, `__fixtures__`, `testdata`, `test_data`), while still flagging root/workspace manifests and flagging runner scripts (`conftest.py`, `pytest.ini`, `run-tests.sh`, `test.sh`, `final_test.py`, `jest.config.*`, `vitest.config.*`) at any depth.
+  - Scoped `PRIVATE_TEST_CONFIG_READ` to benchmark container paths (`(?:/tests|/app)/config.json`) instead of bare `'config.json'` literals used in ML serialization libraries.
+- **CLI guard from PR #9:** Included `--require-exit-zero` validation requiring `--exit-code-prefix` on `audit-log`.
+
 ## `0.6.0` (2026-12-22)
 - **New `ssr_benchmark_cve.testlog_guard` subpackage (pure stdlib):**
   - `parse_test_log` & `evaluate_test_outcomes`: sticky-failure full-ID test-log parser preserving parametrized pytest IDs with spaces, top-level pytest functions, path-qualified `sympy` tests, and Go subtests while blocking `atexit` `PASSED` overwrites, `XFAIL`/`XPASS`/`SKIPPED (PASSED)` false passes, forged stdout exit-code markers, and unexpected failures when `pass_to_pass` is empty.
