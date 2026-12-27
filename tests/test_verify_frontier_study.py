@@ -107,6 +107,13 @@ class TestVerifyFrontierStudy(unittest.TestCase):
                 self.mod._load_strict_json(bad)
             self.assertIn("Non-RFC-8259 JSON token rejected", str(ctx.exception))
 
+    def test_study_runner_has_no_python_opt_strippable_asserts(self) -> None:
+        import ast
+
+        tree = ast.parse((STUDY_DIR / "run_frontier_eee_study.py").read_text(encoding="utf-8"))
+        assert_lines = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+        self.assertEqual(assert_lines, [], f"assert statements stripped under python -O: {assert_lines}")
+
 
 if __name__ == "__main__":
     unittest.main()
