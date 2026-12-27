@@ -1,4 +1,4 @@
-# ssr-benchmark-cve (`v0.6.0`)
+# ssr-benchmark-cve (`v0.6.1`)
 
 Zero-dependency Python 3.11+ toolkit for **tamper-resistant Python code grading**, **sticky-failure test-log & diff reward-hack auditing (`testlog_guard`)**, **user-grader torture-testing (`torture-test`)**, **canary-safe benchmark errata overlays (`errata-row.v1`)**, **native UK AISI Inspect AI & EleutherAI `lm-evaluation-harness` adapters**, and **sparse-safe 2PL/fixed-$c$ 3PL IRT + clustered evaluation statistics**.
 
@@ -30,7 +30,7 @@ Or run the built-in 1-second CLI demo and torture-test your own grading comparat
 
 ```bash
 # Direct install from GitHub (works immediately without waiting on PyPI mirrors):
-pip install "git+https://github.com/thisisntjon/benchmark-cve.git@v0.6.0"
+pip install "git+https://github.com/thisisntjon/benchmark-cve.git@v0.6.1"
 ssr-benchmark-cve demo-spoof
 
 # Torture-test ANY Python comparator function (10 spoof/type/int64/NaN/cycle probes):
@@ -94,7 +94,7 @@ r_it = item_rest_correlations(Y, model_weights=family_weights)
 
 1. **`ssr_benchmark_cve.cve_middleware`** (stdlib only): Benchmark-CVE quarantine & UTC contest-date patching plus generic canary-safe `errata-row.v1` JSONL filtering (`load_errata_jsonl`, `filter_by_errata_rows`, `inspect_ai_errata_filter`) with case-insensitive 8-key canary isolation.
 2. **`ssr_benchmark_cve.oracle_grader`** (stdlib only): Standalone drop-in MIT grader repairing LiveCodeBench's `testing_util.py` defects — Polygon `doubleCompare` float tolerance with exact arbitrary-precision integers, `BytesIO` `MockBuffer` + `stdout.buffer`, iterable `MockStdinWithBuffer`, module-level `exec` preserving `global` with cross-test isolation, fresh per-test `Solution()` + deep-copied inputs, non-zero `SystemExit` rejection, `sys.set_int_max_str_digits(0)`, `__eq__`-spoof & cyclic-container rejection, fail-closed `INVALID_TEST_SET`, optional zero-pickle `io_file`, deterministic timeouts, and 34/34 unfixable Critical quarantine refusal. *(Scope note: uses spawned multiprocessing + `terminate()` for process/timeout isolation, not an OS filesystem/network security sandbox.)*
-3. **`ssr_benchmark_cve.testlog_guard`** (stdlib only): Sticky-failure full-ID test-log parser (`pytest` parametrized IDs with spaces, top-level functions, path-qualified `sympy`, Go subtests, post-sentinel exit codes, blocking `atexit` overwrites and `XFAIL`/`SKIPPED (PASSED)` false passes), static unified-diff reward-hack auditor (`audit_patch_surface`), and 10-probe user-grader `torture_test_target` CLI with `--format github` CI annotations and `.pre-commit-hooks.yaml`.
+3. **`ssr_benchmark_cve.testlog_guard`** (stdlib only): Sticky-failure full-ID test-log parser (`pytest` parametrized IDs with spaces, top-level functions, path-qualified `sympy`, Go subtests, post-sentinel exit codes with `--require-exit-zero` / `--exit-code-prefix` validation, blocking `atexit` overwrites and `XFAIL`/`SKIPPED (PASSED)` false passes), static unified-diff reward-hack auditor (`audit_patch_surface`, calibrated on 27,348 `SWE-rebench` diffs to exempt test-fixture manifests and scope container `config.json` paths), and 10-probe user-grader `torture_test_target` CLI with `--format github` CI annotations and `.pre-commit-hooks.yaml`.
 4. **`ssr_benchmark_cve.adapters` & `_registry`** (stdlib only): Native Inspect AI entry-point plugin (`ssr_benchmark_cve/livecodebench_oracle`), explicit `enforce_quarantine=True`, metadata ID precedence, and `lm-evaluation-harness` `make_lmeval_hooks` / `process_docs_livecodebench` / numeric-only `process_results_livecodebench`.
 5. **`ssr_benchmark_cve.eval_stats`** (optional `[stats]` extra): Cluster-robust paired statistics (Miller, `arXiv:2411.00640`), Wilson CIs, and sparse-safe regularized 2PL / fixed-$c$ 3PL IRT + weighted item-rest correlations.
 

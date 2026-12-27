@@ -611,7 +611,8 @@ def main() -> int:
     raw_json = json.dumps(results, indent=2, allow_nan=False)
     # Canary firewall self-check: ensure ZERO GPQA canary or forbidden prompt/text keys leaked
     for forbidden in ("gpqa:4b24", "Schrödinger cat", "verbatim_prompt", "question_prompt", "plaintext_answer"):
-        assert forbidden not in raw_json, f"CANARY LEAK DETECTED: {forbidden}"
+        if forbidden in raw_json:
+            raise RuntimeError(f"CANARY LEAK DETECTED: {forbidden}")
     json_path.write_text(raw_json + "\n", encoding="utf-8")
 
     # Write concise human-readable Markdown report
